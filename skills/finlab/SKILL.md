@@ -220,7 +220,7 @@ top_market_value = data.get('etl:market_value').is_largest(50)
 low_pe = pe.rank(axis=1, pct=True) < 0.2  # Bottom 20% by P/E
 
 # Industry ranking
-industry_top = roe.industry_rank() > 0.8  # Top 20% within industry
+industry_top = roe.industry_rank() > 0.8  # Top 20% within industry (today's industry lists; see dataframe-reference.md#industry_rank)
 ```
 
 See [dataframe-reference.md](dataframe-reference.md) for all FinLabDataFrame methods.
