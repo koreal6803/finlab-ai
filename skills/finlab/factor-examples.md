@@ -854,7 +854,7 @@ report = backtest.sim(position)
 1. **Use vectorized operations** - Never use for loops on FinlabDataFrame
 2. **Set appropriate resample periods** - Use 'M', 'Q', or revenue.index to avoid overtrading
 3. **Combine multiple factors** - Single factor strategies are often less robust
-4. **Apply filters** - Remove special status stocks (disposal, attention, full cash delivery)
+4. **Filter special status stocks only when asked** - Don't remove disposal, attention, or full cash delivery stocks unless the user requests it ([best-practices.md](best-practices.md#-dont-filter-注意股處置股全額交割股-unless-asked))
 5. **Control position size** - Use position_limit and nstocks_limit
 6. **Set stop loss/take profit** - Protect against large losses
 7. **Universe filtering** - Use data.universe() to scope data.get() calls only
