@@ -467,7 +467,7 @@ hold_until(
 - `trail_stop_activation` (float, optional, default=0, *v2.0.12*): Gain required before `trail_stop` arms (e.g. 0.1 = +10%); `0`/`None` arm immediately. Before activation, `stop_loss` and `take_profit` still apply; only `trail_stop` waits
 - `trade_at` (str, optional, default='close'): Price reference for stop/take profit ('close' or 'open')
 - `rank` (pd.DataFrame, optional): Ranking DataFrame for prioritizing entries when limit is reached (higher = priority)
-- `exit_mode` (str, keyword-only, default='state', *v2.2.1*): How `exit` applies on dates it has no row for, such as a monthly revenue or financial statement exit. `'state'` carries the previous `exit` value forward, so a monthly revenue exit stays in force until the next release and blocks entries until then. `'event'` exits only on the dates `exit` has and treats other dates as no exit. Other values raise `ValueError`
+- `exit_mode` (str, keyword-only, default='state', *v2.2.1*): How `exit` applies on dates it has no row for, such as a monthly revenue or financial statement exit. `'state'` carries the previous `exit` value forward, so a monthly revenue exit stays in force until the next release and blocks entries until then. `'event'` exits only on the dates `exit` has and treats other dates as no exit, so it only sees the dates of the `exit` passed in: a lazy `exit` (from `data.get(..., lazy=True)` or `.lazy()`) is forward-filled onto the daily timeline before `hold_until` runs, so `'event'` gives the same result as `'state'`; for event semantics pass an eager `exit`, e.g. call `.collect()` on the low-frequency exit condition alone first. Other values raise `ValueError`
 
 **Returns:**
 - Boolean FinlabDataFrame with positions (True indicates holding)
