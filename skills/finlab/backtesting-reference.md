@@ -40,6 +40,8 @@ sim(
     upload: Union[bool, None] = None,
     *,
     end_date: Union[str, datetime.date, pd.Timestamp, None] = None,
+    retain_initial_cash: bool = False,
+    limit_up_down: bool = False,
     metrics_only: bool = False,
     notification_enable: bool = False,
     line_access_token: str = ''
@@ -144,6 +146,16 @@ sim(
 - **Type:** `Union[str, datetime.date, pd.Timestamp, None]` (keyword-only)
 - **Default:** `None`
 - **Description:** Inclusive cutoff for positions, prices and the report. A bare date includes the entire day; positions still held at the cutoff remain open in `report.trades`. `None` infers the end from signal spacing.
+
+#### retain_initial_cash *(v2.3.5)*
+- **Type:** `bool` (keyword-only)
+- **Default:** `False`
+- **Description:** Keep the equity curve from the first position date (no earlier than available price history), including leading all-cash or flat-price periods; a start on a non-trading day carries forward the preceding NAV. The report, `daily_creturn`, benchmark and CAGR/Sharpe/start date (also with `metrics_only`) use this full period; trades and resampling are unchanged. `False` trims the leading flat NAV as before. For a fixed comparison period, slice `position` to the start and pass `end_date`, e.g. `sim(position.loc['2021-01-04':], retain_initial_cash=True, end_date='2024-12-31', upload=False)`.
+
+#### limit_up_down *(v2.3.13)*
+- **Type:** `bool` (keyword-only)
+- **Default:** `False`
+- **Description:** Taiwan ordinary shares only; other markets raise `ValueError`. When `True`, a stock locked limit-up for the whole day (one-price bar) skips the buy and that weight stays in cash; a stock locked limit-down keeps the holding and retries the sale on each following tradable bar at `trade_at_price`, stop-loss exits included. Uses raw OHLC, tick-rounded 7%/10% limits and official corporate-action limits; excludes the first five quoted sessions and non-four-digit share codes. Daily bars model only full-day locks, not order queues or intraday reopening. `False` leaves fills unchanged.
 
 #### metrics_only
 - **Type:** `bool` (keyword-only)
