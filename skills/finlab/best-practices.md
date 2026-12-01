@@ -481,7 +481,7 @@ Use fixed-day offsets: `"1W"` snaps to the next Sunday, and `"1M"` raises `Value
 
 ### Error: 用量超限 (Quota Exceeded)
 
-**常見訊息:** `quota exceeded`, `daily limit reached`, `用量已達上限`
+**常見訊息:** `Usage exceed <N> MB/day`, `QuotaExceededError`
 
 **解決方案:**
 
