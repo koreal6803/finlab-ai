@@ -98,6 +98,7 @@ Other-market queries can skip that file.
 | Tier | Daily Limit |
 | ---- | ----------- |
 | Free | 500 MB      |
+| 7-day trial | 2000 MB |
 | VIP  | 5000 MB     |
 
 Check the current plan and quota with `python -m finlab status`.
