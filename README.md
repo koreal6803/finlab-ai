@@ -39,13 +39,13 @@ The skill is documentation: it has no hooks and no bundled programs. It tells yo
 
 ## MCP Server
 
-A hosted, read-only MCP server (streamable HTTP) is available — no install required:
+A hosted MCP server (streamable HTTP) is available — no install required. Its public tools need no sign-in; after you sign in to FinLab, it can also run a backtest for you:
 
 ```bash
 claude mcp add --transport http finlab https://mcp.finlab.finance/mcp
 ```
 
-Tools: `list_strategies`, `get_strategy` (with Python code), `get_stock_evidence`, `get_data_catalog`, `get_finlab_docs` (this skill's docs, always in sync with main), `how_to_start`. Listed on the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=finlab-ai) as `io.github.koreal6803/finlab-ai` (see [server.json](server.json)). The old `finlab-ai.koreal6803.workers.dev` endpoint is retired.
+Tools: `list_strategies`, `get_strategy` (with Python code), `get_stock_evidence`, `get_data_catalog`, `get_finlab_docs` (this skill's docs, always in sync with main), `how_to_start`. Signed in: `run_backtest` runs a finlab program that calls `sim()` on FinLab's data, saves it as a new strategy with its report in your FinLab Studio and returns the figures and link (the first call returns a sign-in link; each run uses one of your plan's own-AI tool calls); `get_backtest_result` fetches a run that took longer. Listed on the [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=finlab-ai) as `io.github.koreal6803/finlab-ai` (see [server.json](server.json)). The old `finlab-ai.koreal6803.workers.dev` endpoint is retired.
 
 ## Documentation
 
