@@ -274,6 +274,32 @@ sim(pos_a, name="Momentum").to_html("momentum.html", title="Momentum")
 sim(pos_b, name="Value").to_html("value.html", title="Value")
 ```
 
+### Save a local strategy in Studio
+
+**Signature:** `report.upload(name=None, *, code=None)`
+
+- `name` (`str | None`, default `None`): upload target. Reusing the same name updates the same strategy. Studio's current strategy environment overrides this name; check that before uploading.
+- `code` (`str | None`, keyword-only, default `None`): the complete Python source, saved as one notebook code cell in that strategy. Omit it for a report-only upload that leaves existing code unchanged. No source is captured automatically.
+- Returns `True` on the normal local login path only after reading back the saved notebook and matching its version and source. An error dictionary can mean the report uploaded but program saving or verification failed. Reload Studio before retrying. Other execution environments may return a status dictionary; the result is never a strategy ID.
+
+Use the supported browser login (`python -m finlab login`) or its headless credentials; legacy API tokens cannot save code. If `code` is not accepted, upgrade FinLab. Before uploading, confirm the target name with the user's request; a same-name strategy's report and code will be updated. Do not invent a new deployment or schedule.
+
+Put the complete, reusable program in `strategy.py`, with a `report = sim(..., upload=False)` result. Keep login secrets and upload steps out of that file so Studio can run its saved code. Run your own file from a separate uploader:
+
+```python
+from pathlib import Path
+import runpy
+
+path = Path("strategy.py")
+source = path.read_text(encoding="utf-8")
+report = runpy.run_path(str(path))["report"]
+result = report.upload(name="My Momentum Strategy", code=source)
+if result is not True:
+    raise RuntimeError(result)
+```
+
+After creating or updating, open that exact strategy in [Studio](https://studio.finlab.finance/strategies), check its code against the selected local file, and reload to confirm it persists. Do not report that code was saved based on a report-only upload's `True`. Updating uses the same `name` and full updated source. The save service rejects notebook cell loss rather than discarding existing cells; preserve those in Studio or choose a separate name. No cloud deployment, schedule or broker order is created.
+
 ### Other Useful Methods
 
 ```python
