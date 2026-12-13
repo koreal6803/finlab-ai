@@ -168,7 +168,7 @@ sim(
 #### rebalance_dates *(v2.3.20)*
 - **Type:** `Union[pd.DatetimeIndex, None]` (keyword-only)
 - **Default:** `None`
-- **Description:** Signal dates for incremental, long-only boolean holdings; requires `resample=None`. The first signal and supplied dates reset equal-weight slot budgets, with fills on the next trading bar. Between resets, only entries/exits trade: exits leave cash and continuing holdings keep their share counts. Automatically enables `no_fill_on_missing_price`: missing-price sales wait and cannot fund buys. Not supported for futures. `None` keeps existing rebalancing behavior.
+- **Description:** Signal dates for incremental, long-only boolean holdings; requires `resample=None`. The first signal and supplied dates reset equal-weight slot budgets, with fills on the next trading bar. Between resets, exits leave cash, continuing holdings keep their share counts, and reentries use their slot budget from the last reset, capped by available cash; a symbol not selected at the last reset has no budget until a reset selects it. Automatically enables `no_fill_on_missing_price`: missing-price sales wait and cannot fund buys. Not supported for futures. `None` keeps existing rebalancing behavior.
 
 #### metrics_only
 - **Type:** `bool` (keyword-only)
