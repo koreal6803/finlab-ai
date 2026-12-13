@@ -42,7 +42,10 @@ sim(
     end_date: Union[str, datetime.date, pd.Timestamp, None] = None,
     retain_initial_cash: bool = False,
     limit_up_down: bool = False,
+    no_fill_on_missing_price: bool = False,
+    rebalance_dates: Union[pd.DatetimeIndex, None] = None,
     metrics_only: bool = False,
+    data_progress: Literal['display', 'silent'] = 'display',
     notification_enable: bool = False,
     line_access_token: str = ''
 ) -> Union[report.Report, Metrics]   # Metrics when metrics_only=True
@@ -157,10 +160,25 @@ sim(
 - **Default:** `False`
 - **Description:** Taiwan ordinary shares only; other markets raise `ValueError`. When `True`, a stock locked limit-up for the whole day (one-price bar) skips the buy and that weight stays in cash; a stock locked limit-down keeps the holding and retries the sale on each following tradable bar at `trade_at_price`, stop-loss exits included. Uses raw OHLC, tick-rounded 7%/10% limits and official corporate-action limits; excludes the first five quoted sessions and non-four-digit share codes. Daily bars model only full-day locks, not order queues or intraday reopening. `False` leaves fills unchanged.
 
+#### no_fill_on_missing_price *(v2.3.18)*
+- **Type:** `bool` (keyword-only)
+- **Default:** `False`
+- **Description:** When `True`, missing `trade_at_price` prices prevent fills: a sale keeps its shares and tied-up funds until the first tradable bar; a skipped buy stays in cash until the next rebalance. Other stocks cannot use proceeds from an unfilled sale; a stock selected again continues holding. Delisting handling is unchanged. Not supported for futures. `False` preserves the existing fill behavior.
+
+#### rebalance_dates *(v2.3.20)*
+- **Type:** `Union[pd.DatetimeIndex, None]` (keyword-only)
+- **Default:** `None`
+- **Description:** Signal dates for incremental, long-only boolean holdings; requires `resample=None`. The first signal and supplied dates reset equal-weight slot budgets, with fills on the next trading bar. Between resets, only entries/exits trade: exits leave cash and continuing holdings keep their share counts. Automatically enables `no_fill_on_missing_price`: missing-price sales wait and cannot fund buys. Not supported for futures. `None` keeps existing rebalancing behavior.
+
 #### metrics_only
 - **Type:** `bool` (keyword-only)
 - **Default:** `False`
 - **Description:** Return a `Metrics` object (same type as `report.metrics`) without constructing a full `Report`. Faster for parameter sweeps; return-series metrics such as CAGR, Sharpe ratio and max drawdown remain available.
+
+#### data_progress *(v2.3.20)*
+- **Type:** `Literal['display', 'silent']` (keyword-only)
+- **Default:** `'display'`
+- **Description:** `'silent'` hides data-prefetch cache/download progress only; user output, warnings, errors and download-usage messages remain visible. `'display'` keeps the usual progress display. Data reads and backtest calculations are unchanged.
 
 ### Returns
 
