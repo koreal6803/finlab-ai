@@ -1,206 +1,33 @@
 # FinLab documentation examples and checks
 
+These rules cover the files under `skills/finlab/`. Readers paste the examples straight into Python, so everything must match the finlab implementation.
+
 ## Documentation Quality Standards
 
-### 1. Code Examples
-
-Every code example MUST:
-- **Compile without modification** - no pseudo-code, no placeholders
-- **Import all dependencies** - never assume imports are obvious
-- **Use realistic values** - not `x = 1` but `stop_loss = 0.08`
-- **Show complete patterns** - from data fetch to result
-
-```python
-# BAD - incomplete, unclear
-pos = cond1 & cond2
-sim(pos)
-
-# GOOD - complete, production-ready
-from finlab import data
-from finlab.backtest import sim
-
-close = data.get("price:收盤價")
-pb = data.get("price_earning_ratio:股價淨值比")
-
-cond1 = close > close.average(60)
-cond2 = pb.rank(axis=1, pct=True) < 0.3
-
-position = pb[cond1 & cond2].is_smallest(10)
-report = sim(position, resample="M", stop_loss=0.08, upload=False)
-print(f"CAGR: {report.get_stats()['cagr']:.2%}")
-```
-
-### 2. Function Documentation
-
-Every function MUST have:
-- **Signature** - exact Python signature with type hints
-- **Parameters** - type, required/optional, default value, what it does
-- **Returns** - what type and what it contains
-- **Example** - working code showing typical usage
-
-```markdown
-### function_name
-
-Brief description of what it does - ONE sentence.
-
-**Signature:**
-python
-function_name(
-    required_param: Type,
-    optional_param: Type = default
-) -> ReturnType
-
-
-**Parameters:**
-- `required_param` (Type, required): What it does
-- `optional_param` (Type, default=X): What it does
-
-**Returns:**
-- `ReturnType`: What the return value contains
-
-**Example:**
-python
-# Working example code here
-```
-
-### 3. No Redundancy
-
-- **Do not repeat information** across files
-- **Cross-reference** using relative links: `See [backtesting-reference.md](../skills/finlab/backtesting-reference.md)`
-- **Single source of truth** - each concept explained in ONE place
-
-### 4. Hierarchy of Information
-
-1. **Most common use case first** - 80% of readers need this
-2. **Advanced options second** - for power users
-3. **Edge cases last** - rare scenarios
-
-## Optimization Checklist
-
-When reviewing any skill file, verify:
-
-### Technical Accuracy
-- [ ] All code examples execute without error
-- [ ] Function signatures match actual API
-- [ ] Default values are documented correctly
-- [ ] Return types are accurate
-
-### Completeness
-- [ ] Every public function is documented
-- [ ] Common use cases have examples
-- [ ] Error scenarios are explained
-- [ ] Prerequisites are listed
-
-### Conciseness
-- [ ] No verbose explanations where code speaks clearer
-- [ ] No duplicate information within same file
-- [ ] No duplicate information across files (use links)
-- [ ] Tables used for structured data, not prose
-
-### Usability
-- [ ] Quick copy-paste examples work
-- [ ] Parameters are in logical order
-- [ ] Related functions are grouped together
-- [ ] Navigation (TOC, links) helps readers find info fast
+- Code examples run as pasted: every import, no placeholders or pseudo-code, realistic values (`stop_loss=0.08`, not `x = 1`), and the whole path from data fetch to result.
+- Every documented function gives its exact signature with type hints, each parameter (type, required or default, meaning), the return type and what it contains, and one working example. Document nonstandard behavior.
+- Each concept is explained in one file. Other files link to it with a relative link, such as `[backtesting-reference.md](../skills/finlab/backtesting-reference.md)`.
+- Order content by how often it is needed: the common case first, advanced options next, edge cases last.
+- Describe what a method returns and when to use it ("Returns boolean DataFrame where True marks top N values per row"), not "Use this method to improve your strategy".
+- Use tables for structured data. List prerequisites and explain error scenarios.
 
 ## File-Specific Guidelines
 
-### SKILL.md (Main Entry)
-- Must contain working quick start example (< 20 lines)
-- Must list all reference files with 1-line descriptions
-- Must include prerequisites (FinLab login, installation)
-- Do NOT duplicate detailed reference content here
+- `SKILL.md`: prerequisites (installation, FinLab login), a working quick start under 20 lines, and every reference file with a one-line description. No detailed reference content.
+- `dataframe-reference.md`: emphasize methods that standard pandas lacks, and show method chaining.
+- `backtesting-reference.md`: the full `sim()` signature, `Report` methods documented separately, and the mapping table between `metrics.X()` and `get_stats()['Y']`.
+- `factor-examples.md`: grouped by category (technical, fundamental, chip and so on); each example has a title, a brief description and complete code.
+- `factor-analysis-reference.md`: signatures and workflows, IC interpretation, and the warning about Shapley value computational complexity.
+- `best-practices.md`: DO/DON'T pairs with concrete examples, why each anti-pattern is wrong, and error messages with their solutions.
+- `machine-learning-reference.md`: the complete workflow from feature to backtest, look-ahead bias warnings, and `feature.combine` versus `data.indicator` guidance.
 
-### dataframe-reference.md
-- Every method: signature, params, returns, example
-- Emphasize methods NOT in standard pandas
-- Show method chaining patterns
+## Quality Gates
 
-### backtesting-reference.md
-- Full `sim()` signature with all parameters
-- `Report` class methods documented separately
-- Key mappings table: `metrics.X()` vs `get_stats()['Y']`
+A documentation change is complete when:
 
-### factor-examples.md
-- Each example: title, brief description, complete code
-- Group by category (technical, fundamental, chip, etc.)
-- Code must run as-is
+1. Every changed example has been run in Python, and signatures, defaults and return types match the finlab source.
+2. Links resolve and nothing points at a removed section.
+3. Terminology matches the other files and the markdown renders correctly.
+4. Any tracked documentation task the change closes is updated.
 
-### factor-analysis-reference.md
-- Focus on function signatures and workflows
-- IC interpretation guidelines
-- Shapley value computational complexity warning
-
-### best-practices.md
-- DO/DON'T format with concrete examples
-- Anti-patterns with explanation of WHY it's wrong
-- Error messages and solutions
-
-### machine-learning-reference.md
-- Complete workflow from feature to backtest
-- Warn about look-ahead bias risks
-- `feature.combine` vs `data.indicator` guidance
-
-## Maintenance Philosophy
-
-### Every Change Must
-
-1. **Solve a real problem** - not hypothetical improvements
-2. **Be testable** - verify code examples still work
-3. **Maintain consistency** - follow established patterns in other files
-
-### Version Control
-
-- Commit messages: `<file>: <what changed>` (e.g., `backtesting-reference.md: Add trail_stop parameter docs`)
-- One logical change per commit
-- Keep README.md TODO list updated
-
-### Quality Gates
-
-Before any documentation change is complete:
-
-1. **Code verification** - paste examples into Python, they run
-2. **Cross-reference check** - links work, no orphan references
-3. **Terminology consistency** - same terms used throughout
-4. **Format validation** - markdown renders correctly
-
-## Common Issues and Fixes
-
-### Issue: Outdated API
-
-```markdown
-# Symptom: Example throws AttributeError
-
-# Fix: Check actual finlab source, update signature
-# Verify: Run updated example in Python
-```
-
-### Issue: Duplicate Information
-
-```markdown
-# Symptom: Same explanation in multiple files
-
-# Fix: Keep in most relevant file, add link from others
-# Example: data.universe() fully in best-practices.md,
-#          link from backtesting-reference.md
-```
-
-### Issue: Incomplete Example
-
-```markdown
-# Symptom: Missing imports, undefined variables
-
-# Fix: Add all necessary imports and setup code
-# Rule: Reader should be able to copy-paste and run
-```
-
-### Issue: Vague Description
-
-```markdown
-# BAD
-"Use this method to improve your strategy."
-
-# GOOD
-"Returns boolean DataFrame where True marks top N values per row.
-Use for limiting position to fixed number of stocks."
-```
+Make changes that solve a real reader problem and follow the patterns of the other files. Commit one logical change at a time with the message `<file>: <what changed>`, for example `backtesting-reference.md: Add trail_stop parameter docs`.
