@@ -66,7 +66,23 @@ These tables are short-history/current-snapshot data. Firestore catalog currentl
 
 The same FMP snapshot-table families are also short-history in other overseas equity markets: `hk_*`, `jp_*`, `kr_*`, and `uk_*` versions of `ratios`, `key_metrics`, `stock_rating`, `dcf`, and `analyst_consensus`. Treat them as live-screening data, not historical backtest factors.
 
-For a clean US common-stock universe, use `common = data.get('etl:us_common_stock_filter')` then restrict columns with `df = df[df.columns.intersection(common.columns)]`; this excludes ETFs/funds/ADRs/notes/preferreds/warrants/units/rights via `us_company_profile.security_type`. Membership comes from the **current** `us_company_profile` snapshot, so stocks delisted since are excluded: a long backtest restricted to this filter has survivorship bias (§6 #5).
+For historical market cap, use `etl:us_market_value` (estimates for ADRs and multi-class issuers). Multiplying close by quarterly weighted average shares, basic or diluted, can mix split bases and distort rankings. Close times volume measures trading value.
+
+For NYSE/Nasdaq common-stock backtests, combine daily membership **before** ranking. The current filter alone loses delisted stocks. FinlabDataFrame operations intersect columns, so align both masks first or the delisted symbols disappear.
+
+```python
+from finlab import data
+
+data.set_market('us')
+close = data.get('us_price:close')
+current = data.get('etl:us_common_stock_filter')
+historical = data.get('etl:us_historical_common_stock_filter')
+current, historical = current.align(historical, join='outer', fill_value=False)
+eligible = (current | historical) & close.notna() & (close > 0)
+market_cap = data.get('etl:us_market_value')[eligible]
+```
+
+Disclose residual survivorship bias. The supplement covers selected verified cases and SEC Form 25 delistings. Most pre-2021 delistings lack quotes, and payouts on delisting are excluded. Never fill gaps from today's profile.
 
 If you need a ratio (P/E, P/B, ROE, debt ratios), **compute it from the raw quarterly statements**. Example:
 ```python
@@ -251,8 +267,7 @@ Stack these on top of §5.1 or §5.2:
 |------------------------------|-------------------------|----------------------------------------------------------------------|
 | Minimum price                | `close > 5` (or `> 10`) | Penny stocks have idiosyncratic gaps, wide spreads, and are often untradeable at size. $5 is a widely-accepted floor; raise to $10 if your factor is sensitive to microstructure. |
 | Minimum rolling dollar volume| `> $5M / day` (20-day avg) | Ensures you can enter and exit your position size without meaningful slippage. Loosen for small-cap strategies; tighten if holding period is short. |
-| Exchange filter              | NYSE / NASDAQ only      | Excludes OTC / pink-sheet listings that have thin, unreliable prints. `exchange` column of `data.get('us_company_profile')` (current snapshot). |
-| ETF / fund exclusion         | `is_etf == False & is_fund == False` | Under `data.set_market('us')` you want single-name equities only — exclude ETFs/funds here. For ETF or sector-rotation strategies, do the opposite: switch to `data.set_market('us_fund')` and trade from `us_fund_price:*` (see §4.2). |
+| Common stocks | NYSE / Nasdaq | Use the aligned daily filters above. For ETFs and funds use `us_fund_price:*` with `data.set_market('us_fund')` (§4.2). |
 
 ### 5.4 Sector filters (methodology, not a rule)
 
@@ -266,7 +281,7 @@ Sector exclusion is a **factor-specific** decision, not a universal recommendati
 | Utilities           | Momentum, risk-on strategies                             | Low-beta, rate-sensitive; momentum premium is weak. Keep for defensive / quality strategies. |
 | Real Estate (REITs) | Accounting-quality factors                               | REIT capital structure (pass-through income, heavy leverage) makes standard quality ratios incomparable to operating companies. |
 
-The underlying principle: include a sector if and only if the factor you are computing has the same economic meaning there as elsewhere. The `sector` column of `data.get('us_company_profile')` is acceptable for this filter despite being a current snapshot, because sector reclassifications are rare and typically do not affect the filter's outcome materially.
+Use sector rules only with classifications known on each date. Reserve `us_company_profile` for current screens or display. Even with daily index membership, today's classification can change historical exclusions and peer ranks. Keep unclassified members, disclose gaps and use a market-wide comparison if historical sectors are unavailable.
 
 ### 5.5 Data-quality gate for extreme moves
 
