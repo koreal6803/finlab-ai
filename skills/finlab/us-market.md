@@ -66,6 +66,8 @@ These tables are short-history/current-snapshot data. Firestore catalog currentl
 
 The same FMP snapshot-table families are also short-history in other overseas equity markets: `hk_*`, `jp_*`, `kr_*`, and `uk_*` versions of `ratios`, `key_metrics`, `stock_rating`, `dcf`, and `analyst_consensus`. Treat them as live-screening data, not historical backtest factors.
 
+Read the [catalog guidance](SKILL.md#step-1-fetch-data) for the selected US fields with `market="us"`, including both common-stock filters. Check membership dates and coverage before applying the example below.
+
 For historical market cap, use `etl:us_market_value` (estimates for ADRs and multi-class issuers). Multiplying close by quarterly weighted average shares, basic or diluted, can mix split bases and distort rankings. Close times volume measures trading value.
 
 For NYSE/Nasdaq common-stock backtests, combine daily membership **before** ranking. The current filter alone loses delisted stocks. FinlabDataFrame operations intersect columns, so align both masks first or the delisted symbols disappear.
