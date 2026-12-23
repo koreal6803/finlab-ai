@@ -186,7 +186,17 @@ rsi = data.indicator("RSI", timeperiod=14)
 macd, macd_signal, macd_hist = data.indicator("MACD", fastperiod=12, slowperiod=26, signalperiod=9)
 ```
 
-Taiwan tables keep the exchange's units. Money in `monthly_revenue:*` and `financial_statement:*` is thousand TWD (千元): a monthly revenue of 214,752,761 is NT$214.75 billion. Prices and per-share figures are TWD; volumes and institutional net buys are shares. Income-statement fields of `financial_statement:*`, EPS included, cover that quarter alone, not the year to date. **Monthly revenue is dated when it is disclosed**, by the 10th of the following month: the row dated 2026-10-12 is September's revenue, so name the month it covers, not the month of its date. `data.describe("<TABLE>:<COLUMN>")` returns a field's catalog description.
+Before using a field, check its catalog guidance for units, reporting dates and symbol format. In Studio read the search tool's matched field notes. In Python inspect the search result directly, before slicing or converting it.
+
+```python
+from finlab import data
+
+key = "monthly_revenue:當月營收"
+hits = data.search(key, market="tw")
+print(hits.attrs.get("usage", {}).get(key) or data.describe(key, market="tw")["category_description"])
+```
+
+With older packages or unannotated fields, check both the field and category descriptions. Never infer units from magnitude. Keep signal dates unchanged when relabelling reporting periods for charts. Taiwan income-statement figures cover one quarter. Prices and per-share figures use TWD, volumes and institutional net buys use shares.
 
 **Filter by market/category using `data.universe()`:**
 
