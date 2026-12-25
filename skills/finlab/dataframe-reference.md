@@ -149,42 +149,13 @@ cond = close > sma60
 
 ---
 
-### rise
+### rise / fall
 
-Determines if values are rising compared to n periods before. Returns True if current value > value n periods ago.
+`rise(n)` is True where the value is higher than n periods ago; `fall(n)` where it is lower.
 
 **Signature:**
 ```python
 rise(n: int = 1) -> FinlabDataFrame
-```
-
-**Parameters:**
-- `n` (int, optional, default=1): Number of periods to compare
-
-**Returns:**
-- Boolean FinlabDataFrame indicating rising trends
-
-**Example:**
-```python
-from finlab import data
-
-close = data.get('price:收盤價')
-
-# Price higher than 10 days ago
-rising = close.rise(10)
-
-# Consecutive rising days
-consecutive_rise = close.rise().sustain(3)
-```
-
----
-
-### fall
-
-Determines if values are falling compared to n periods before. Returns True if current value < value n periods ago.
-
-**Signature:**
-```python
 fall(n: int = 1) -> FinlabDataFrame
 ```
 
@@ -192,7 +163,7 @@ fall(n: int = 1) -> FinlabDataFrame
 - `n` (int, optional, default=1): Number of periods to compare
 
 **Returns:**
-- Boolean FinlabDataFrame indicating falling trends
+- Boolean FinlabDataFrame
 
 **Example:**
 ```python
@@ -200,11 +171,11 @@ from finlab import data
 
 close = data.get('price:收盤價')
 
-# Price lower than 10 days ago
-falling = close.fall(10)
+rising = close.rise(10)    # Price higher than 10 days ago
+falling = close.fall(10)   # Price lower than 10 days ago
 
-# Avoid stocks in downtrend
-avoid = close.fall(20)
+# Consecutive rising days
+consecutive_rise = close.rise().sustain(3)
 ```
 
 ---
@@ -350,44 +321,18 @@ score.rank(axis=1, pct=True, valid=ratio.notna())
 
 ## Signal Detection Methods
 
-### is_entry
+### is_entry / is_exit
 
-Identifies entry signal points where the condition switches from False to True.
+`is_entry()` marks the rows where a condition switches from False to True; `is_exit()` marks where it switches from True to False.
 
 **Signature:**
 ```python
 is_entry() -> FinlabDataFrame
-```
-
-**Returns:**
-- Boolean FinlabDataFrame indicating entry signals
-
-**Example:**
-```python
-from finlab import data
-
-close = data.get('price:收盤價')
-
-# Condition: price in top 10
-position = close.is_largest(10)
-
-# Find days when stock enters top 10
-entry_signals = position.is_entry()
-```
-
----
-
-### is_exit
-
-Identifies exit signal points where the condition switches from True to False.
-
-**Signature:**
-```python
 is_exit() -> FinlabDataFrame
 ```
 
 **Returns:**
-- Boolean FinlabDataFrame indicating exit signals
+- Boolean FinlabDataFrame of entry or exit signals
 
 **Example:**
 ```python
@@ -398,8 +343,8 @@ close = data.get('price:收盤價')
 # Condition: price in top 10
 position = close.is_largest(10)
 
-# Find days when stock exits top 10
-exit_signals = position.is_exit()
+entry_signals = position.is_entry()  # Days a stock enters the top 10
+exit_signals = position.is_exit()    # Days a stock leaves the top 10
 ```
 
 ---
@@ -502,25 +447,15 @@ report = sim(position)
 
 ### priority_hold
 
-Holds up to `n` stocks by score with a rank buffer: on each row, stocks already held stay while they rank within the top `keep`, then the highest-scoring newcomers fill the remaining slots (*v2.3.29*). Lowers turnover compared with `is_largest(n)`, which sells a stock as soon as it leaves the top `n`.
+Holds up to `n` stocks by score, keeping each held stock while it ranks in the top `keep` (*v2.3.29*). Lower turnover than `is_largest(n)`, which re-picks the top `n` on every row.
 
 **Signature:**
 ```python
 priority_hold(*, n: int = 5, keep: int = 15) -> FinlabDataFrame
 ```
 
-**Parameters:**
-- `n` (int, keyword-only, default=5): Maximum number of stocks to hold
-- `keep` (int, keyword-only, default=15): Rank within which a held stock is kept. Must be at least `n`; `keep=n` selects the same stocks as `is_largest(n)`
-
 **Returns:**
-- Float FinlabDataFrame of weights: `1 / n` for each selected stock, 0 otherwise. With fewer than `n` scored stocks the rest stays in cash (a boolean position would be fully invested)
-
-**Behavior:**
-- Every row is a signal date and carries the holdings of the previous row. For monthly rotation, call `rebalance('ME')` on the score **before** `priority_hold()`; passing a daily score with `sim(..., resample='ME')` updates holdings every day and only samples them monthly
-- NaN scores are not ranked, so a held stock whose score turns NaN is sold, and an all-NaN row sells everything. Filter with `score[cond]`
-- Ties follow column order. Quarterly data is converted to disclosure dates first
-- Raises `ValueError` unless `1 <= n <= keep` and dates are unique and sorted from old to new
+- Float FinlabDataFrame of weights: `1 / n` per selected stock, 0 otherwise. Unfilled slots stay in cash
 
 **Example:**
 ```python
@@ -529,14 +464,12 @@ from finlab.backtest import sim
 
 close = data.get('etl:adj_close')
 
-# Month-end 60-day momentum; hold 5 stocks, keep them while they rank in the top 15
+# Rebalance the score first: holdings carry over from row to row
 score = (close / close.shift(60)).rebalance('ME')
-position = score.priority_hold(n=5, keep=15)
-
-report = sim(position)
+report = sim(score.priority_hold(n=5, keep=15))
 ```
 
-**Choosing a method:** `is_largest(n)` re-picks the top `n` on every row; `priority_hold()` adds a rank buffer to one score; `hold_until()` uses separate entry and exit conditions, or stops.
+A NaN score sells the stock. Raises `ValueError` unless `1 <= n <= keep` and dates are unique and ascending.
 
 ---
 
