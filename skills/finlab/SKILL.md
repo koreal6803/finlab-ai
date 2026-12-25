@@ -251,6 +251,9 @@ position = factor[condition].is_smallest(10)  # Hold top 10
 entries = close > close.average(20)
 exits = close < close.average(60)
 position = entries.hold_until(exits, nstocks_limit=10, rank=-pb)
+
+# Lower turnover: hold 5, keep a held stock while it ranks in the top 15
+position = score.rebalance('ME').priority_hold(n=5, keep=15)
 ```
 
 **Important:** Position DataFrame should have:
@@ -338,6 +341,9 @@ Placing broker orders is not covered by this skill: see the open-source [finlab-
 ## What's New (since v1.5.8)
 
 Short version pointers for features added in recent releases. Each reference file tags the exact API with `(vX.Y.Z)`.
+
+**v2.3.29** (2026-12-25)
+- `score.priority_hold(n=5, keep=15)`: hold up to `n` stocks and keep each one while it ranks in the top `keep`, for lower turnover than `is_largest(n)` — see [dataframe-reference.md](dataframe-reference.md)
 
 **v2.0.15** (2026-07-18)
 - `df.sector(by=...)`: sector accessor now accepts a custom classification — dict / `pd.Series` (stock_id → group) or a time-varying `pd.DataFrame`; unlisted stocks are excluded. Works with all `sector.*` methods — see [dataframe-reference.md](dataframe-reference.md)
