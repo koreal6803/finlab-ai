@@ -500,6 +500,46 @@ report = sim(position)
 
 ---
 
+### priority_hold
+
+Holds up to `n` stocks by score with a rank buffer: on each row, stocks already held stay while they rank within the top `keep`, then the highest-scoring newcomers fill the remaining slots (*v2.3.29*). Lowers turnover compared with `is_largest(n)`, which sells a stock as soon as it leaves the top `n`.
+
+**Signature:**
+```python
+priority_hold(*, n: int = 5, keep: int = 15) -> FinlabDataFrame
+```
+
+**Parameters:**
+- `n` (int, keyword-only, default=5): Maximum number of stocks to hold
+- `keep` (int, keyword-only, default=15): Rank within which a held stock is kept. Must be at least `n`; `keep=n` selects the same stocks as `is_largest(n)`
+
+**Returns:**
+- Float FinlabDataFrame of weights: `1 / n` for each selected stock, 0 otherwise. With fewer than `n` scored stocks the rest stays in cash (a boolean position would be fully invested)
+
+**Behavior:**
+- Every row is a signal date and carries the holdings of the previous row. For monthly rotation, call `rebalance('ME')` on the score **before** `priority_hold()`; passing a daily score with `sim(..., resample='ME')` updates holdings every day and only samples them monthly
+- NaN scores are not ranked, so a held stock whose score turns NaN is sold, and an all-NaN row sells everything. Filter with `score[cond]`
+- Ties follow column order. Quarterly data is converted to disclosure dates first
+- Raises `ValueError` unless `1 <= n <= keep` and dates are unique and sorted from old to new
+
+**Example:**
+```python
+from finlab import data
+from finlab.backtest import sim
+
+close = data.get('etl:adj_close')
+
+# Month-end 60-day momentum; hold 5 stocks, keep them while they rank in the top 15
+score = (close / close.shift(60)).rebalance('ME')
+position = score.priority_hold(n=5, keep=15)
+
+report = sim(position)
+```
+
+**Choosing a method:** `is_largest(n)` re-picks the top `n` on every row; `priority_hold()` adds a rank buffer to one score; `hold_until()` uses separate entry and exit conditions, or stops.
+
+---
+
 ## Industry & Category Methods
 
 ### groupby_category
