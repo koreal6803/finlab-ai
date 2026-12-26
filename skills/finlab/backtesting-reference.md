@@ -8,7 +8,7 @@ The FinLab backtesting framework allows you to simulate trading strategies using
 
 ## backtest.sim
 
-Simulate the equity curve of a stock portfolio based on its position history and market data. This function supports various parameters for rebalancing frequency, transaction costs, stop loss/take profit, and notification via Line.
+Simulate the equity curve of a stock portfolio based on its position history and market data. Set the rebalancing frequency, transaction costs, stop loss and take profit as needed. In a parameter sweep, a fully cached prefetch stays quiet. Downloads still show progress.
 
 **Import:**
 ```python
@@ -45,9 +45,6 @@ sim(
     no_fill_on_missing_price: bool = False,
     daily_exit: bool = False,
     metrics_only: bool = False,
-    data_progress: Literal['display', 'silent'] = 'display',
-    notification_enable: bool = False,
-    line_access_token: str = ''
 ) -> Union[report.Report, Metrics]   # Metrics when metrics_only=True
 ```
 
@@ -175,11 +172,6 @@ sim(
 - **Type:** `bool` (keyword-only)
 - **Default:** `False`
 - **Description:** Return a `Metrics` object (same type as `report.metrics`) without constructing a full `Report`. Faster for parameter sweeps; return-series metrics such as CAGR, Sharpe ratio and max drawdown remain available.
-
-#### data_progress *(v2.3.20)*
-- **Type:** `Literal['display', 'silent']` (keyword-only)
-- **Default:** `'display'`
-- **Description:** `'silent'` hides data-prefetch cache/download progress only; user output, warnings, errors and download-usage messages remain visible. `'display'` keeps the usual progress display. Data reads and backtest calculations are unchanged.
 
 ### Returns
 
