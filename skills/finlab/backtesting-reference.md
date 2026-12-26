@@ -19,7 +19,7 @@ from finlab import backtest
 ```python
 sim(
     position: Union[pd.DataFrame, pd.Series],
-    resample: Union[str, None] = None,
+    resample: Union[str, pd.DatetimeIndex, pd.DataFrame, pd.Series, list[datetime.datetime], None] = None,
     resample_offset: Union[str, None] = None,
     trade_at_price: Union[str, pd.DataFrame] = 'close',
     position_limit: float = 1,
@@ -43,7 +43,7 @@ sim(
     retain_initial_cash: bool = False,
     limit_up_down: bool = False,
     no_fill_on_missing_price: bool = False,
-    rebalance_dates: Union[pd.DatetimeIndex, None] = None,
+    daily_exit: bool = False,
     metrics_only: bool = False,
     data_progress: Literal['display', 'silent'] = 'display',
     notification_enable: bool = False,
@@ -61,7 +61,7 @@ sim(
 #### resample
 - **Type:** `Union[str, pd.DatetimeIndex, DataFrame, Series, None]`
 - **Default:** `None`
-- **Description:** When to rebalance: a string (e.g., 'D', 'W', 'M'), or the dates themselves. **Holdings stay untouched between those dates**, so this is how to buy and hold: `sim(position, resample=yearly_dates)` picks once a year and holds until the next pick. When None, rebalancing only occurs on dates where the position changes (it does not rebalance daily).
+- **Description:** Pass a frequency such as `'M'` or the signal dates. For “pick 20 stocks once a year and hold for a year”, use `sim(position, resample=yearly_dates)`. By default, changes to the daily list between those dates do not trigger trades. Stops still apply. With `resample=None`, any change to the list rebalances the whole portfolio.
 
 #### resample_offset
 - **Type:** `Union[str, None]`
@@ -165,10 +165,11 @@ sim(
 - **Default:** `False`
 - **Description:** When `True`, missing `trade_at_price` prices prevent fills: a sale keeps its shares and tied-up funds until the first tradable bar; a skipped buy stays in cash until the next rebalance. Other stocks cannot use proceeds from an unfilled sale; a stock selected again continues holding. Delisting handling is unchanged. Not supported for futures. `False` preserves the existing fill behavior.
 
-#### rebalance_dates *(v2.3.20)*
-- **Type:** `Union[pd.DatetimeIndex, None]` (keyword-only)
-- **Default:** `None`
-- **Description:** **Not for holding between rebalances; use `resample=dates` for that.** Here a stock that leaves the daily position is still sold between the dates, and its cash stays idle until the next one. Use it only when daily exits are wanted. For long-only boolean holdings; requires `resample=None`. The first signal and supplied dates reset equal-weight slot budgets, with fills on the next trading bar. Between resets, exits leave cash, continuing holdings keep their share counts, and reentries use their slot budget from the last reset, capped by available cash; a symbol not selected at the last reset has no budget until a reset selects it. Automatically enables `no_fill_on_missing_price`: missing-price sales wait and cannot fund buys. Not supported for futures. `None` keeps existing rebalancing behavior.
+#### daily_exit *(v2.3.30)*
+- **Type:** `bool` (keyword-only)
+- **Default:** `False`
+- **Description:** Use `sim(daily_position, resample='M', daily_exit=True)` only when the strategy calls for daily exits and same-period reentries between scheduled selections. Supply a frequency or dates and a long-only boolean position. The first signal and each rebalance reset equal-weight budgets. A stock that leaves the list is sold for cash. If it returns before the next rebalance, it can buy back only up to its budget and available cash. Other stocks keep their shares. A stock without a budget waits for the next selection. Signals fill on the next trading day. Missing-price sales wait and cannot fund purchases. Futures are unsupported.
+- **Compatibility:** Check `'daily_exit' in inspect.signature(sim).parameters` before using this option on older installations. From 2.3.20, versions without it use `sim(daily_position, resample=None, rebalance_dates=dates)` with explicit dates for the same exits and reentries. This legacy keyword is deprecated on versions with `daily_exit`.
 
 #### metrics_only
 - **Type:** `bool` (keyword-only)
