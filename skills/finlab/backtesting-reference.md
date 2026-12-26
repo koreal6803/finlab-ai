@@ -165,7 +165,7 @@ sim(
 - **Default:** `False`
 - **Description:** When `True`, missing `trade_at_price` prices prevent fills: a sale keeps its shares and tied-up funds until the first tradable bar; a skipped buy stays in cash until the next rebalance. Other stocks cannot use proceeds from an unfilled sale; a stock selected again continues holding. Delisting handling is unchanged. Not supported for futures. `False` preserves the existing fill behavior.
 
-#### daily_exit
+#### daily_exit *(v2.3.30)*
 - **Type:** `bool` (keyword-only)
 - **Default:** `False`
 - **Description:** Use `sim(daily_position, resample='M', daily_exit=True)` only when the strategy calls for daily exits and same-period reentries between scheduled selections. Supply a frequency or dates and a long-only boolean position. The first signal and each rebalance reset equal-weight budgets. A stock that leaves the list is sold for cash. If it returns before the next rebalance, it can buy back only up to its budget and available cash. Other stocks keep their shares. A stock without a budget waits for the next selection. Signals fill on the next trading day. Missing-price sales wait and cannot fund purchases. Futures are unsupported.
