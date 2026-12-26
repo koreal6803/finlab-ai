@@ -59,9 +59,9 @@ sim(
 - **Description:** A pandas DataFrame or Series representing the buy/sell signals (True indicates holding, False indicates no position). For short positions, negative values can be used. The index should be a DatetimeIndex, and the columns should represent stock IDs.
 
 #### resample
-- **Type:** `Union[str, None]`
+- **Type:** `Union[str, pd.DatetimeIndex, DataFrame, Series, None]`
 - **Default:** `None`
-- **Description:** Trading frequency or rebalancing dates specification. It can be a string (e.g., 'D', 'W', 'M'), a DataFrame, Series, or None. When None, rebalancing only occurs on dates where the position changes (it does not rebalance daily).
+- **Description:** When to rebalance: a string (e.g., 'D', 'W', 'M'), or the dates themselves. **Holdings stay untouched between those dates**, so this is how to buy and hold: `sim(position, resample=yearly_dates)` picks once a year and holds until the next pick. When None, rebalancing only occurs on dates where the position changes (it does not rebalance daily).
 
 #### resample_offset
 - **Type:** `Union[str, None]`
@@ -168,7 +168,7 @@ sim(
 #### rebalance_dates *(v2.3.20)*
 - **Type:** `Union[pd.DatetimeIndex, None]` (keyword-only)
 - **Default:** `None`
-- **Description:** Signal dates for incremental, long-only boolean holdings; requires `resample=None`. The first signal and supplied dates reset equal-weight slot budgets, with fills on the next trading bar. Between resets, exits leave cash, continuing holdings keep their share counts, and reentries use their slot budget from the last reset, capped by available cash; a symbol not selected at the last reset has no budget until a reset selects it. Automatically enables `no_fill_on_missing_price`: missing-price sales wait and cannot fund buys. Not supported for futures. `None` keeps existing rebalancing behavior.
+- **Description:** **Not for holding between rebalances; use `resample=dates` for that.** Here a stock that leaves the daily position is still sold between the dates, and its cash stays idle until the next one. Use it only when daily exits are wanted. For long-only boolean holdings; requires `resample=None`. The first signal and supplied dates reset equal-weight slot budgets, with fills on the next trading bar. Between resets, exits leave cash, continuing holdings keep their share counts, and reentries use their slot budget from the last reset, capped by available cash; a symbol not selected at the last reset has no budget until a reset selects it. Automatically enables `no_fill_on_missing_price`: missing-price sales wait and cannot fund buys. Not supported for futures. `None` keeps existing rebalancing behavior.
 
 #### metrics_only
 - **Type:** `bool` (keyword-only)
