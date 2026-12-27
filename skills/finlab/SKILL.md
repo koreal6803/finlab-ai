@@ -327,7 +327,7 @@ See the "`report.to_html()` — the canonical deliverable" section of [backtesti
 | File                                                           | Content                                    |
 | -------------------------------------------------------------- | ------------------------------------------ |
 | [backtesting-reference.md](backtesting-reference.md)           | `sim()` 參數、stop-loss、rebalancing       |
-| [cloud-reference.md](cloud-reference.md)                       | `python -m finlab cloud` 雲端排程部署      |
+| [cloud-reference.md](cloud-reference.md)                       | `python -m finlab cloud` 雲端排程部署；`strategy`／`folder`／`schedule` 管理用戶在 Studio 的策略 |
 | [factor-examples.md](factor-examples.md)                       | 60+ 策略範例                               |
 | [dataframe-reference.md](dataframe-reference.md)               | FinLabDataFrame 方法                       |
 | [factor-analysis-reference.md](factor-analysis-reference.md)   | IC、Shapley、因子分析                      |

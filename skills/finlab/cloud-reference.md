@@ -18,6 +18,20 @@ python -m finlab cloud status           # monthly budget / tier usage
 
 `<sid>` is your strategy identifier: up to 64 letters, numbers, `.`, `_`, or `-`, starting with a letter or number. Keep it stable — it is the Firestore document id.
 
+## Strategies already in My Strategies *(v2.3.33)*
+
+`cloud` uploads a local file. To list, read, save, organize or schedule the strategies the user keeps in FinLab Studio, use the commands FinLab Desktop also has:
+
+```bash
+python -m finlab strategy -h    # list, get, report, tree, save, performance, create, rename, trash, restore, ...
+python -m finlab folder -h      # create, rename, delete, move
+python -m finlab schedule -h    # list, create, remove
+```
+
+Read the `-h` of an action before using it. Add `--json` for the full answer. Exit codes: 0 done, 1 refused or failed, 2 typed wrong, 3 not signed in, 4 the version changed. `strategy save <strategy> <file.py> --if-version <version>` takes the version `strategy get` gave and does not backtest. Trash, delete and schedule removal only when the user asks.
+
+`research`, `save`, `show` and the other research commands run only inside FinLab Desktop research; in a terminal they do nothing and print where to start.
+
 ## Deploy
 
 **Single file:**
