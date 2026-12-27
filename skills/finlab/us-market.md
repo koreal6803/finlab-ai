@@ -91,10 +91,12 @@ If you need a ratio (P/E, P/B, ROE, debt ratios), **compute it from the raw quar
 from finlab import data
 
 data.set_market('us')                                    # session-scope market switch
-price = data.get('us_price:adj_close')
-eps   = data.get('us_income_statement:eps_diluted')      # quarterly, filing-date aligned
-pe    = price / eps.rolling(4).sum()                     # trailing-twelve-months P/E
+market_cap = data.get('etl:us_market_value')
+earnings = data.get('us_income_statement:net_income').rolling(4).sum()  # trailing twelve months, filing-date aligned
+pe = market_cap / earnings                               # earnings yield is earnings / market_cap
 ```
+
+Do not build it from `us_price:close` and quarterly shares or EPS: both are restated for later splits, so the ratio is off by the split factor.
 
 `data.get()` has no `market=` parameter. Select the market in one of two ways:
 - **Session-scope**: `data.set_market('us')` or `data.set_market('us_fund')` once, then subsequent `data.get()` calls inherit it. Most common.
