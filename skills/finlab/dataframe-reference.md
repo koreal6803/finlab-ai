@@ -79,7 +79,7 @@ cash_dated = cash.index_str_to_date()
 print(cash_dated.index[:3])  # DatetimeIndex(['2013-04-19', '2013-04-24', '2013-04-25'])
 
 # Normal factor construction does not need explicit conversion
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 condition = (cash > 0) & (close > close.average(60))
 ```
 
@@ -139,7 +139,7 @@ average(n: int) -> FinlabDataFrame
 ```python
 from finlab import data
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 sma10 = close.average(10)
 sma60 = close.average(60)
 
@@ -169,7 +169,7 @@ fall(n: int = 1) -> FinlabDataFrame
 ```python
 from finlab import data
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 
 rising = close.rise(10)    # Price higher than 10 days ago
 falling = close.fall(10)   # Price lower than 10 days ago
@@ -200,7 +200,7 @@ sustain(nwindow: int, nsatisfy: int = None) -> FinlabDataFrame
 ```python
 from finlab import data
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 
 # Price rising for 3 consecutive days
 rising_3days = close.rise().sustain(3)
@@ -303,7 +303,7 @@ pb_rank = pb.rank(axis=1, pct=True)
 cheap = pb_rank < 0.3
 
 # Using valid= to exclude fillna'd stocks from rank denominator:
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 ratio = close / close.shift(5)
 # fillna(1) is needed for SLOPE computation, but those fake values
 # should not count in percentile ranking
@@ -368,7 +368,7 @@ exit_when(exit: pd.DataFrame) -> FinlabDataFrame
 ```python
 from finlab import data
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 volume = data.get('price:成交股數')
 
 # Entry: price breaks above 20-day high
@@ -422,7 +422,7 @@ hold_until(
 from finlab import data
 from finlab.backtest import sim
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 pb = data.get('price_earning_ratio:股價淨值比')
 
 # Entry: price above 20-day MA
@@ -555,8 +555,8 @@ from finlab import data
 
 adj_close = data.get('etl:adj_close')
 
-# Position signal
-position = adj_close.is_largest(10)
+# Rank by the quoted price
+position = data.get('price:收盤價').is_largest(10)
 
 # Entry prices are adjusted, so compare them with adjusted prices
 entry_prices = position.entry_price()
@@ -856,7 +856,7 @@ report = backtest.sim(weights, resample='M')
 ```python
 from finlab import data
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 returns = close.pct_change()
 
 # 60-day realized volatility
@@ -883,7 +883,7 @@ FinlabDataFrame automatically aligns indices and columns when performing operati
 from finlab import data
 
 # Daily data
-close = data.get('price:收盤價')  # Daily frequency
+close = data.get('etl:adj_close')  # Daily frequency
 
 # Quarterly data
 roa = data.get('fundamental_features:ROA稅後息前')  # Quarterly frequency
@@ -913,7 +913,7 @@ FinlabDataFrame methods can be chained for concise strategy expression.
 from finlab import data
 from finlab.backtest import sim
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 pb = data.get('price_earning_ratio:股價淨值比')
 roa = data.get('fundamental_features:ROA稅後息前')
 
