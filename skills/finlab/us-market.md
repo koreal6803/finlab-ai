@@ -90,11 +90,13 @@ If you need a ratio (P/E, P/B, ROE, debt ratios), **compute it from the raw quar
 ```python
 from finlab import data
 
-data.set_market('us')                                    # session-scope market switch
+data.set_market('us')
 market_cap = data.get('etl:us_market_value')
 usd = data.get('us_income_statement:reported_currency') == 'USD'
-earnings = data.get('us_income_statement:net_income')[usd].rolling(4).sum()  # trailing twelve months, filing-date aligned
-pe = market_cap / earnings                               # earnings yield is earnings / market_cap
+earnings = data.get('us_income_statement:net_income')[usd].rolling(4).sum()
+valid = earnings.notna()  # Keep missing quarters false through filing-date alignment
+pe = (market_cap / earnings)[valid]
+# Earnings yield: (earnings / market_cap)[valid]
 ```
 
 Do not build it from `us_price:close` and quarterly shares or EPS: both are restated for later splits, so the ratio is off by the split factor.

@@ -942,7 +942,8 @@ data.set_market('us')
 market_cap = data.get('etl:us_market_value')
 usd = data.get('us_income_statement:reported_currency') == 'USD'
 earnings = data.get('us_income_statement:net_income')[usd].rolling(4).sum()
-pe = market_cap / earnings
+valid = earnings.notna()  # Keep missing quarters false through filing-date alignment
+pe = (market_cap / earnings)[valid]
 cheap = pe[pe > 0].rank(axis=1, pct=True) < 0.3
 ```
 
