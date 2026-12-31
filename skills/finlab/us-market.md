@@ -68,7 +68,7 @@ The same FMP snapshot-table families are also short-history in other overseas eq
 
 Read the [catalog guidance](SKILL.md#step-1-fetch-data) for the selected US fields with `market="us"`, including both common-stock filters. Check membership dates and coverage before applying the example below.
 
-For historical market cap, use `etl:us_market_value` (estimates for ADRs and multi-class issuers). Multiplying close by quarterly weighted average shares, basic or diluted, can mix split bases and distort rankings. Close times volume measures trading value.
+For historical market cap, use `etl:us_market_value` (estimates for ADRs and multi-class issuers). Multiplying close by quarterly weighted average shares, basic or diluted, can mix split bases and distort rankings. Dollar volume uses the daily quote and shares traded (§5.1).
 
 For NYSE/Nasdaq common-stock backtests, combine daily membership **before** ranking. The current filter alone loses delisted stocks. FinlabDataFrame operations intersect columns, so align both masks first or the delisted symbols disappear.
 
@@ -92,7 +92,8 @@ from finlab import data
 
 data.set_market('us')                                    # session-scope market switch
 market_cap = data.get('etl:us_market_value')
-earnings = data.get('us_income_statement:net_income').rolling(4).sum()  # trailing twelve months, filing-date aligned
+usd = data.get('us_income_statement:reported_currency') == 'USD'
+earnings = data.get('us_income_statement:net_income')[usd].rolling(4).sum()  # trailing twelve months, filing-date aligned
 pe = market_cap / earnings                               # earnings yield is earnings / market_cap
 ```
 
@@ -229,10 +230,10 @@ The most portable pattern. Rank stocks by rolling average dollar volume and keep
 from finlab import data
 
 data.set_market('us')
-close  = data.get('us_price:adj_close')
+quote  = data.get('us_price:close')
 volume = data.get('us_price:volume')
 
-dollar_vol = (close * volume).rolling(60, min_periods=20).mean()
+dollar_vol = (quote * volume).rolling(60, min_periods=20).mean()
 top_100    = dollar_vol.is_largest(100)     # top-100 per day
 ```
 
@@ -265,11 +266,11 @@ Use `us_index_constituents:nasdaq100` for NASDAQ 100. Tickers are matched exactl
 
 ### 5.3 Quality gates
 
-Stack these on top of §5.1 or §5.2:
+Stack these on top of §5.1 or §5.2. `quote` is `data.get('us_price:close')`, as in §5.1:
 
 | Gate                         | Typical value           | Why                                                                 |
 |------------------------------|-------------------------|----------------------------------------------------------------------|
-| Minimum price                | `close > 5` (or `> 10`) | Penny stocks have idiosyncratic gaps, wide spreads, and are often untradeable at size. $5 is a widely-accepted floor; raise to $10 if your factor is sensitive to microstructure. |
+| Minimum price                | `quote > 5` (or `> 10`) | Low-priced stocks can gap or have wide spreads. Raise the floor to $10 for a stricter screen. |
 | Minimum rolling dollar volume| `> $5M / day` (20-day avg) | Ensures you can enter and exit your position size without meaningful slippage. Loosen for small-cap strategies; tighten if holding period is short. |
 | Common stocks | NYSE / Nasdaq | Use the aligned daily filters above. For ETFs and funds use `us_fund_price:*` with `data.set_market('us_fund')` (§4.2). |
 
@@ -292,7 +293,7 @@ Use sector rules only with classifications known on each date. Reserve `us_compa
 Reverse-split artefacts, ticker reuse, and data-feed errors produce stocks with implausible daily returns (hundreds of tickers have more than five days of ±50% moves; the largest single-day return exceeds 10^9 %). Filter them out with a **rolling** rather than full-history check to avoid lookahead:
 
 ```python
-rets          = close.pct_change()
+rets          = data.get('us_price:adj_close').pct_change()
 extreme_today = rets.abs() >= 0.5
 # exclude a stock from day T+1 onward once it has shown an extreme move,
 # but leave it eligible on all prior days

@@ -23,10 +23,13 @@ This comprehensive guide provides practical examples of factor calculations, sto
 
 ## Common Data Paths
 
+Choose [adjusted or quoted prices by purpose](best-practices.md#-use-adjusted-or-quoted-prices-by-purpose).
+
 ```python
 from finlab import data
 
 # Price data
+還原收盤價 = data.get("etl:adj_close")
 收盤價 = data.get("price:收盤價")
 成交股數 = data.get("price:成交股數")
 
@@ -60,74 +63,74 @@ ROE稅後 = data.get("fundamental_features:ROE稅後")
 from finlab import data
 
 # ADX - Average Directional Index
-adx = data.indicator("ADX", adjust_price=False, resample="D", timeperiod=14)
+adx = data.indicator("ADX", adjust_price=True, resample="D", timeperiod=14)
 
 # RSI - Relative Strength Index
-rsi = data.indicator("RSI", adjust_price=False, resample="D", timeperiod=14)
+rsi = data.indicator("RSI", adjust_price=True, resample="D", timeperiod=14)
 
 # MACD - Moving Average Convergence Divergence
-macd, macdsignal, macdhist = data.indicator("MACD", adjust_price=False, resample="D",
+macd, macdsignal, macdhist = data.indicator("MACD", adjust_price=True, resample="D",
                                               fastperiod=12, slowperiod=26, signalperiod=9)
 
 # MOM - Momentum
-mom = data.indicator("MOM", adjust_price=False, resample="D", timeperiod=10)
+mom = data.indicator("MOM", adjust_price=True, resample="D", timeperiod=10)
 
 # ROC - Rate of Change
-roc = data.indicator("ROC", adjust_price=False, resample="D", timeperiod=10)
+roc = data.indicator("ROC", adjust_price=True, resample="D", timeperiod=10)
 
 # Stochastic Oscillator
-slowk, slowd = data.indicator("STOCH", adjust_price=False, resample="D",
+slowk, slowd = data.indicator("STOCH", adjust_price=True, resample="D",
                                fastk_period=5, slowk_period=3, slowk_matype=0,
                                slowd_period=3, slowd_matype=0)
 
 # Williams %R
-willr = data.indicator("WILLR", adjust_price=False, resample="D", timeperiod=14)
+willr = data.indicator("WILLR", adjust_price=True, resample="D", timeperiod=14)
 ```
 
 ### Moving Averages and Bands
 
 ```python
 # Simple Moving Average
-sma = data.indicator("SMA", adjust_price=False, resample="D", timeperiod=30)
+sma = data.indicator("SMA", adjust_price=True, resample="D", timeperiod=30)
 
 # Exponential Moving Average
-ema = data.indicator("EMA", adjust_price=False, resample="D", timeperiod=30)
+ema = data.indicator("EMA", adjust_price=True, resample="D", timeperiod=30)
 
 # Bollinger Bands
-upperband, middleband, lowerband = data.indicator("BBANDS", timeperiod=20,
+upperband, middleband, lowerband = data.indicator("BBANDS", adjust_price=True, timeperiod=20,
                                                     nbdevup=2.0, nbdevdn=2.0, matype=0)
 
 # Weighted Moving Average
-wma = data.indicator("WMA", adjust_price=False, resample="D", timeperiod=30)
+wma = data.indicator("WMA", adjust_price=True, resample="D", timeperiod=30)
 
 # TEMA - Triple Exponential Moving Average
-tema = data.indicator("TEMA", adjust_price=False, resample="D", timeperiod=30)
+tema = data.indicator("TEMA", adjust_price=True, resample="D", timeperiod=30)
 ```
 
 ### Volatility Indicators
 
 ```python
 # ATR - Average True Range
-atr = data.indicator("ATR", adjust_price=False, resample="D", timeperiod=14)
+atr = data.indicator("ATR", adjust_price=True, resample="D", timeperiod=14)
 
 # NATR - Normalized ATR
-natr = data.indicator("NATR", adjust_price=False, resample="D", timeperiod=14)
+natr = data.indicator("NATR", adjust_price=True, resample="D", timeperiod=14)
 
 # TRANGE - True Range
-trange = data.indicator("TRANGE", adjust_price=False, resample="D")
+trange = data.indicator("TRANGE", adjust_price=True, resample="D")
 ```
 
 ### Volume Indicators
 
 ```python
 # AD - Chaikin A/D Line
-ad = data.indicator("AD", adjust_price=False, resample="D")
+ad = data.indicator("AD", adjust_price=True, resample="D")
 
 # OBV - On Balance Volume
-obv = data.indicator("OBV", adjust_price=False, resample="D")
+obv = data.indicator("OBV", adjust_price=True, resample="D")
 
 # ADOSC - Chaikin A/D Oscillator
-adosc = data.indicator("ADOSC", adjust_price=False, resample="D",
+adosc = data.indicator("ADOSC", adjust_price=True, resample="D",
                         fastperiod=3, slowperiod=10)
 ```
 
@@ -140,34 +143,35 @@ adosc = data.indicator("ADOSC", adjust_price=False, resample="D",
 ```python
 from finlab import data
 
+還原收盤價 = data.get("etl:adj_close")
 收盤價 = data.get("price:收盤價")
 
 # 60-day moving average
-sma = 收盤價.average(60)
+sma = 還原收盤價.average(60)
 
 # 60-day maximum price
-price_max = 收盤價.rolling(60).max()
+price_max = 還原收盤價.rolling(60).max()
 
 # 60-day minimum price
-price_min = 收盤價.rolling(60).min()
+price_min = 還原收盤價.rolling(60).min()
 
 # 20-day price change percentage
-price_pct = 收盤價.pct_change(periods=20)
+price_pct = 還原收盤價.pct_change(periods=20)
 
 # Price rising compared to 60 days ago
-price_rise = 收盤價.rise(60)
+price_rise = 還原收盤價.rise(60)
 
 # Price falling compared to 60 days ago
-price_fall = 收盤價.fall(60)
+price_fall = 還原收盤價.fall(60)
 
 # Price rising for 3 consecutive days
-rise_sustain = 收盤價.rise().sustain(3)
+rise_sustain = 還原收盤價.rise().sustain(3)
 
 # Price rising at least 2 out of last 3 days
-rise_nsatisfy = 收盤價.rise().sustain(nwindow=3, nsatisfy=2)
+rise_nsatisfy = 還原收盤價.rise().sustain(nwindow=3, nsatisfy=2)
 
 # Price falling for 3 consecutive days
-fall_sustain = 收盤價.fall().sustain(3)
+fall_sustain = 還原收盤價.fall().sustain(3)
 
 # Top 10 highest prices in market
 price_largest = 收盤價.is_largest(10)
@@ -234,47 +238,49 @@ small_inv = data.get("etl:inventory:小於五十張佔比")
 #### Moving Average Strategies
 
 ```python
-收盤價 = data.get("price:收盤價")
+還原收盤價 = data.get("etl:adj_close")
 
 # Price above 60-day MA
-sma60 = 收盤價 > 收盤價.average(60)
+sma60 = 還原收盤價 > 還原收盤價.average(60)
 
 # Price breaks above 60-day MA
-sma60_breakout = (收盤價 > 收盤價.average(60)) & (收盤價.shift() < 收盤價.average(60).shift())
+sma60_breakout = (還原收盤價 > 還原收盤價.average(60)) & (還原收盤價.shift() < 還原收盤價.average(60).shift())
 
 # Price breaks below 60-day MA
-sma60_breakdown = (收盤價 < 收盤價.average(60)) & (收盤價.shift() > 收盤價.average(60).shift())
+sma60_breakdown = (還原收盤價 < 還原收盤價.average(60)) & (還原收盤價.shift() > 還原收盤價.average(60).shift())
 
 # Bullish alignment (5/10/20 MA)
-long_ma_pattern = (收盤價 > 收盤價.average(5)) & (收盤價 > 收盤價.average(10)) & (收盤價 > 收盤價.average(20))
+long_ma_pattern = (還原收盤價 > 還原收盤價.average(5)) & (還原收盤價 > 還原收盤價.average(10)) & (還原收盤價 > 還原收盤價.average(20))
 
 # Bearish alignment (5/10/20 MA)
-short_ma_pattern = (收盤價 < 收盤價.average(5)) & (收盤價 < 收盤價.average(10)) & (收盤價 < 收盤價.average(20))
+short_ma_pattern = (還原收盤價 < 還原收盤價.average(5)) & (還原收盤價 < 還原收盤價.average(10)) & (還原收盤價 < 還原收盤價.average(20))
 ```
 
 #### Price Extreme Conditions
 
 ```python
+還原收盤價 = data.get("etl:adj_close")
+
 # New 5-day high
-new_high = (收盤價 / 收盤價.rolling(5).max()) == 1
+new_high = (還原收盤價 / 還原收盤價.rolling(5).max()) == 1
 
 # New 5-day low
-new_low = (收盤價 / 收盤價.rolling(5).min()) == 1
+new_low = (還原收盤價 / 還原收盤價.rolling(5).min()) == 1
 
 # Making new 3-day highs for 5 consecutive days
-price_boost = ((收盤價 / 收盤價.rolling(3).max()) == 1).sustain(5)
+price_boost = ((還原收盤價 / 還原收盤價.rolling(3).max()) == 1).sustain(5)
 
 # Making new 3-day lows for 5 consecutive days
-price_crash = ((收盤價 / 收盤價.rolling(3).min()) == 1).sustain(5)
+price_crash = ((還原收盤價 / 還原收盤價.rolling(3).min()) == 1).sustain(5)
 
 # Not making new 3-day highs for 5 consecutive days
-price_pressure = ((收盤價 / 收盤價.rolling(3).max()) < 1).sustain(5)
+price_pressure = ((還原收盤價 / 還原收盤價.rolling(3).max()) < 1).sustain(5)
 
 # Not making new 3-day lows for 5 consecutive days
-price_support = ((收盤價 / 收盤價.rolling(3).min()) > 1).sustain(5)
+price_support = ((還原收盤價 / 還原收盤價.rolling(3).min()) > 1).sustain(5)
 
 # 20-day price change less than 20%
-price_pct_cond = 收盤價.pct_change(periods=20) < 0.20
+price_pct_cond = 還原收盤價.pct_change(periods=20) < 0.20
 ```
 
 #### Volume Conditions
@@ -299,16 +305,16 @@ vol_crash = ((成交股數 / 成交股數.rolling(3).min()) == 1).sustain(5)
 
 ```python
 # RSI golden cross
-rsi1 = data.indicator("RSI", adjust_price=False, resample="D", timeperiod=14)
-rsi2 = data.indicator("RSI", adjust_price=False, resample="D", timeperiod=28)
+rsi1 = data.indicator("RSI", adjust_price=True, resample="D", timeperiod=14)
+rsi2 = data.indicator("RSI", adjust_price=True, resample="D", timeperiod=28)
 rsi_gold_cross = (rsi1 > rsi2) & (rsi1.shift() < rsi2.shift())
 
 # RSI overbought for 5 consecutive days
-rsi = data.indicator("RSI", adjust_price=False, resample="D", timeperiod=5)
+rsi = data.indicator("RSI", adjust_price=True, resample="D", timeperiod=5)
 rsi_high_trend = (rsi > 80).sustain(5)
 
 # KD golden cross
-slowk, slowd = data.indicator("STOCH", adjust_price=False, resample="D",
+slowk, slowd = data.indicator("STOCH", adjust_price=True, resample="D",
                                fastk_period=5, slowk_period=3, slowk_matype=0,
                                slowd_period=3, slowd_matype=0)
 kd_gold_cross = (slowk > slowd) & (slowk.shift() < slowd.shift())
@@ -324,28 +330,28 @@ keltner_up = ema + 2 * atr
 cond = (adj_close > keltner_up) & (adj_close.shift() < keltner_up.shift())
 
 # Breaking above Bollinger upper band
-upperband, middleband, lowerband = data.indicator("BBANDS", timeperiod=10)
-cond = (收盤價 > upperband) & (收盤價.shift() < upperband.shift())
+upperband, middleband, lowerband = data.indicator("BBANDS", adjust_price=True, timeperiod=10)
+cond = (adj_close > upperband) & (adj_close.shift() < upperband.shift())
 
 # Breaking below Bollinger lower band
-cond = (收盤價 < lowerband) & (收盤價.shift() > lowerband.shift())
+cond = (adj_close < lowerband) & (adj_close.shift() > lowerband.shift())
 
 # MACD golden cross
-macd, macd_signal, macd_hist = data.indicator("MACD", fastperiod=12, slowperiod=26, signalperiod=9)
+macd, macd_signal, macd_hist = data.indicator("MACD", adjust_price=True, fastperiod=12, slowperiod=26, signalperiod=9)
 macd_golden = (macd > macd_signal) & (macd.shift() < macd_signal.shift())
 
 # MACD histogram turns positive
 macd_hist_positive = (macd_hist > 0) & (macd_hist.shift() < 0)
 
 # RSI oversold breakout (breaks above 30)
-rsi = data.indicator("RSI", timeperiod=14)
+rsi = data.indicator("RSI", adjust_price=True, timeperiod=14)
 rsi_oversold_breakout = (rsi > 30) & (rsi.shift() < 30)
 
 # RSI overbought breakdown (drops below 70)
 rsi_overbought_breakdown = (rsi < 70) & (rsi.shift() > 70)
 
 # KD low-level golden cross (K < 50)
-slowk, slowd = data.indicator("STOCH", fastk_period=9, slowk_period=3, slowk_matype=0, slowd_period=3, slowd_matype=0)
+slowk, slowd = data.indicator("STOCH", adjust_price=True, fastk_period=9, slowk_period=3, slowk_matype=0, slowd_period=3, slowd_matype=0)
 kd_low_golden = (slowk > slowd) & (slowk.shift() < slowd.shift()) & (slowk < 50)
 ```
 
@@ -549,7 +555,7 @@ margin_trend = (融券今日餘額 / 融資今日餘額 > 0).sustain(1)
 ```python
 # ADLs (Advance-Decline Line with Smoothing)
 def ADLs_position(short_par=20, long_par=55):
-    close = data.get("price:收盤價")
+    close = data.get("etl:adj_close")
     close_diff = close.diff()
     total_stocks = (~close.isna()).sum(1)
     rise_stocks = (close_diff > 0).sum(1)
@@ -575,7 +581,7 @@ def vix_position(short_par=5, long_par=20):
 
 # Market Long/Short Alignment Count
 def ls_order_position(short=5, mid=10, long=30):
-    close = data.get("price:收盤價")
+    close = data.get("etl:adj_close")
     short_ma = close.average(short)
     mid_ma = close.average(mid)
     long_ma = close.average(long)
@@ -643,7 +649,7 @@ Select stocks making 250-day new highs.
 from finlab import data
 from finlab.backtest import sim
 
-close = data.get("price:收盤價")
+close = data.get("etl:adj_close")
 position = (close == close.rolling(250).max())
 sim(position, resample="M", name="創年新高策略")
 ```
@@ -733,7 +739,7 @@ from finlab.backtest import sim
 
 # Download ROE and closing price
 roe = data.get("fundamental_features:ROE稅後")
-close = data.get("price:收盤價")
+close = data.get("etl:adj_close")
 
 position = ((close / close.shift(60)).is_largest(30) & (roe > 0))
 
@@ -752,9 +758,11 @@ from finlab import data
 from finlab.backtest import sim
 
 pb = data.get("price_earning_ratio:股價淨值比")
-close = data.get("price:收盤價")
+quote = data.get("price:收盤價")
+close = data.get("etl:adj_close")
 
-buy = (1 / (pb * close))[(close > close.average(60)) & (close > 5)].is_largest(20)
+eligible = (close > close.average(60)) & (quote > 5)
+buy = (1 / (pb * quote))[eligible].is_largest(20)
 sim(buy, resample="Q")
 ```
 
@@ -771,12 +779,12 @@ import numpy as np
 import pandas as pd
 from finlab import dataframe
 
-close = data.get("price:收盤價")
+close = data.get("etl:adj_close")
 roe = data.get("fundamental_features:ROE稅後")
 
-rsi1 = data.indicator("RSI", timeperiod=20)
-rsi2 = data.indicator("RSI", timeperiod=60)
-rsi3 = data.indicator("RSI", timeperiod=120)
+rsi1 = data.indicator("RSI", adjust_price=True, timeperiod=20)
+rsi2 = data.indicator("RSI", adjust_price=True, timeperiod=60)
+rsi3 = data.indicator("RSI", adjust_price=True, timeperiod=120)
 
 buy = (rsi3 > 55) & (rsi1 / rsi1.shift(3) > 1.02) & (roe > 0) & \
       dataframe.FinlabDataFrame(rsi1 > 75).sustain(3) & (rsi2 < 75)
@@ -800,7 +808,7 @@ Simple high RSI momentum strategy.
 from finlab import data
 from finlab.backtest import sim
 
-rsi = data.indicator("RSI")
+rsi = data.indicator("RSI", adjust_price=True)
 position = rsi.is_largest(20)
 report = sim(position, resample="W", name="高RSI策略")
 ```
@@ -815,7 +823,7 @@ Using hold_until for explicit entry and exit signals.
 from finlab import data
 from finlab.backtest import sim
 
-close = data.get("price:收盤價")
+close = data.get("etl:adj_close")
 pb = data.get("price_earning_ratio:股價淨值比")
 
 sma20 = close.average(20)
@@ -875,11 +883,12 @@ from finlab import data
 from finlab.backtest import sim
 
 data.set_market('us')
+quote  = data.get('us_price:close')
 close  = data.get('us_price:adj_close')
 volume = data.get('us_price:volume')
 
 # 6-month momentum, top-100 dollar-volume universe, weekly rebalance
-dollar_vol = (close * volume).rolling(60, min_periods=20).mean()
+dollar_vol = (quote * volume).rolling(60, min_periods=20).mean()
 top_100    = dollar_vol.is_largest(100)
 momentum   = close / close.shift(126) - 1
 
@@ -930,12 +939,11 @@ from finlab import data
 # Do NOT use us_ratios:* — it is a short-history 2026-only snapshot table.
 # Compute trailing-twelve-months P/E from raw fundamentals instead.
 data.set_market('us')
-price = data.get('us_price:adj_close')
-eps_q = data.get('us_income_statement:eps_diluted')    # quarterly
-
-ttm_eps = eps_q.rolling(4).sum()
-pe      = price / ttm_eps
-cheap   = pe.rank(axis=1, pct=True) < 0.3
+market_cap = data.get('etl:us_market_value')
+usd = data.get('us_income_statement:reported_currency') == 'USD'
+earnings = data.get('us_income_statement:net_income')[usd].rolling(4).sum()
+pe = market_cap / earnings
+cheap = pe[pe > 0].rank(axis=1, pct=True) < 0.3
 ```
 
 See [us-market.md](us-market.md) §1.2 for the full list of current-snapshot tables to avoid in backtests, and §4.2 for the full USFundMarket ETF workflow.

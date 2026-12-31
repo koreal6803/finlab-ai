@@ -372,7 +372,7 @@ report.to_html("report.html")
 ```python
 from finlab import data, backtest
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 pb = data.get('price_earning_ratio:股價淨值比')
 
 # Define entry and exit conditions
@@ -412,7 +412,7 @@ Gather the necessary data using `data.get()`, including historical prices, volum
 ```python
 from finlab import data
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 volume = data.get('price:成交股數')
 revenue = data.get('monthly_revenue:當月營收')
 ```
@@ -435,7 +435,7 @@ Create factors or indicators that will be used in your strategy.
 **Important Notes:**
 - Do not use `==` for floating point comparisons; compare within a tolerance band ([example](best-practices.md#-dont-use--for-float-comparisons))
 - Be cautious with `&` and `|` operators; ensure proper parentheses to avoid precedence issues
-- Never use `reindex()` or `reindex_like()`, including on final positions; use `sim(position, resample=...)` for schedules. FinlabDataFrame arithmetic, comparisons and boolean indexing automatically align dates and stock columns, including quarterly financial statements versus daily prices. For example, use `sales_to_price = eps_sales / close` directly.
+- Never use `reindex()` or `reindex_like()`, including on final positions; use `sim(position, resample=...)` for schedules. FinlabDataFrame arithmetic, comparisons and boolean indexing automatically align dates and stock columns, including quarterly financial statements versus daily prices. For example, use `sales_to_price = eps_sales / data.get("price:收盤價")` directly.
 - Do not use for loops to iterate over rows or columns. Use vectorized operations instead
 
 **Example:**
