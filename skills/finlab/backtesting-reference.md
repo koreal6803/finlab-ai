@@ -86,7 +86,7 @@ sim(
   - Stocks 0.3%; ETFs (leveraged and inverse included), ETNs and depositary receipts 0.1%; REITs 0
   - Bond ETFs 0 from 2017, actively managed bond ETFs 0 from 2027; 0.1% before
 - **Description:** Transaction tax ratio applied to sales. Leave it out for Taiwan ETFs: `tax_ratio=3/1000` overcharges them. A number applies to every security. A dict such as `{'0050': 0.001}` sets only the symbols it names. `report.tax_ratio` is one number, the average by traded value when ratios differ.
-- **finlab 2.3.32 and earlier:** TW charges 0.3% on everything and only a number is accepted; pass `tax_ratio=0.001` for an ETF-only backtest. Pass `tax_ratio=0.003` on later versions to reproduce those results.
+- **finlab 2.3.32 and earlier:** TW charges 0.3% on everything and only a number is accepted; pass the ETF ratio above as one number, e.g. `tax_ratio=0.001`. Pass `tax_ratio=0.003` on later versions to reproduce those results.
 
 #### name
 - **Type:** `str`
