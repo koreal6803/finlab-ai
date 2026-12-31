@@ -24,7 +24,7 @@ sim(
     trade_at_price: Union[str, pd.DataFrame] = 'close',
     position_limit: float = 1,
     fee_ratio: Union[float, None] = None,   # None -> market default (TW: 1.425/1000)
-    tax_ratio: Union[float, None] = None,   # None -> market default (TW: 3/1000)
+    tax_ratio: Union[float, Mapping[str, float], None] = None,   # None -> market default (TW: by security, see below)
     name: str = '未命名',
     stop_loss: Union[float, pd.DataFrame, None] = None,
     take_profit: Union[float, pd.DataFrame, None] = None,
@@ -81,9 +81,12 @@ sim(
 - **Description:** Commission fee ratio applied during trades. When not explicitly provided, `sim()` consults the target `Market` for its default instead of hardcoding TW-market values, so US/CB backtests use the correct fee schedule automatically.
 
 #### tax_ratio
-- **Type:** `Union[float, None]`
-- **Default:** `None` → market-specific *(v1.5.9)* — TW: `3/1000`, US: `0`
-- **Description:** Transaction tax ratio applied when selling stocks. Resolved from the active `Market` when omitted.
+- **Type:** `Union[float, Mapping[str, float], None]`
+- **Default:** `None` → market-specific *(v1.5.9)* — US: `0`; TW: by the security sold and the sale date, so stocks and ETFs can share one portfolio:
+  - Stocks 0.3%; ETFs (leveraged and inverse included), ETNs and depositary receipts 0.1%; REITs 0
+  - Bond ETFs 0 from 2017, actively managed bond ETFs 0 from 2027; 0.1% before
+- **Description:** Transaction tax ratio applied to sales. Leave it out for Taiwan ETFs: `tax_ratio=3/1000` overcharges them. A number applies to every security. A dict such as `{'0050': 0.001}` sets only the symbols it names. `report.tax_ratio` is one number, the average by traded value when ratios differ.
+- **finlab 2.3.32 and earlier:** TW charges 0.3% on everything and only a number is accepted; pass `tax_ratio=0.001` for an ETF-only backtest. Pass `tax_ratio=0.003` on later versions to reproduce those results.
 
 #### name
 - **Type:** `str`
