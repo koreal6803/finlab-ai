@@ -279,7 +279,6 @@ report = sim(
     trail_stop=0.05,
     position_limit=1/3,
     fee_ratio=1.425/1000/3,
-    tax_ratio=3/1000,
     trade_at_price='open',
     upload=False
 )
