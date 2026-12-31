@@ -266,7 +266,7 @@ Use `us_index_constituents:nasdaq100` for NASDAQ 100. Tickers are matched exactl
 
 ### 5.3 Quality gates
 
-For §5.1 and §5.2, set `quote = data.get('us_price:close')` for dollar thresholds.
+Stack these on top of §5.1 or §5.2. `quote` is `data.get('us_price:close')`, as in §5.1:
 
 | Gate                         | Typical value           | Why                                                                 |
 |------------------------------|-------------------------|----------------------------------------------------------------------|

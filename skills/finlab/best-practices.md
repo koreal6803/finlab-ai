@@ -47,7 +47,7 @@ report = sim(position, resample="M")
 pe = data.get("price_earning_ratio:本益比")
 position = pe.is_smallest(10)
 
-# Use adjusted prices for returns and trends across splits and dividends.
+# Select top 15 stocks by highest momentum, where condition is met
 close = data.get("etl:adj_close")
 momentum = close / close.shift(20) - 1
 condition = close > close.average(60)
@@ -56,9 +56,13 @@ position = momentum[condition].is_largest(15)
 
 **Note:** The DataFrame used with `is_smallest()`/`is_largest()` must have **float dtype**, not bool. If you have a boolean condition, apply it as a filter first.
 
+### ✅ Use Adjusted or Quoted Prices by Purpose
+
+**DO:** Use adjusted prices (`etl:adj_close`, `us_price:adj_close`) for returns and trends across splits and dividends. Use quoted prices (`price:收盤價`, `us_price:close`) for price levels and trading value.
+
 ### ✅ Use Correct Technical Indicator Syntax
 
-**DO:** Call `data.indicator()` with `adjust_price=True` for technical signals.
+**DO:** Call `data.indicator()` with `adjust_price=True` for technical signals; it defaults to unadjusted prices.
 
 ```python
 # Correct - no OHLCV parameters
@@ -236,7 +240,7 @@ position = position & is_regular
 
 ### ❌ Don't Pass OHLCV to Technical Indicators
 
-**Reason:** `data.indicator()` loads OHLCV internally and defaults to unadjusted prices.
+**Reason:** `data.indicator()` loads OHLCV internally.
 
 ```python
 # ❌ WRONG

@@ -23,10 +23,12 @@ This comprehensive guide provides practical examples of factor calculations, sto
 
 ## Common Data Paths
 
+Choose [adjusted or quoted prices by purpose](best-practices.md#-use-adjusted-or-quoted-prices-by-purpose).
+
 ```python
 from finlab import data
 
-# Use adjusted prices for trends and returns, quoted prices for price levels.
+# Price data
 還原收盤價 = data.get("etl:adj_close")
 收盤價 = data.get("price:收盤價")
 成交股數 = data.get("price:成交股數")
@@ -142,6 +144,7 @@ adosc = data.indicator("ADOSC", adjust_price=True, resample="D",
 from finlab import data
 
 還原收盤價 = data.get("etl:adj_close")
+收盤價 = data.get("price:收盤價")
 
 # 60-day moving average
 sma = 還原收盤價.average(60)
@@ -170,7 +173,6 @@ rise_nsatisfy = 還原收盤價.rise().sustain(nwindow=3, nsatisfy=2)
 # Price falling for 3 consecutive days
 fall_sustain = 還原收盤價.fall().sustain(3)
 
-收盤價 = data.get("price:收盤價")
 # Top 10 highest prices in market
 price_largest = 收盤價.is_largest(10)
 
@@ -756,11 +758,11 @@ from finlab import data
 from finlab.backtest import sim
 
 pb = data.get("price_earning_ratio:股價淨值比")
-close = data.get("price:收盤價")
-adj_close = data.get("etl:adj_close")
+quote = data.get("price:收盤價")
+close = data.get("etl:adj_close")
 
-eligible = (adj_close > adj_close.average(60)) & (close > 5)
-buy = (1 / (pb * close))[eligible].is_largest(20)
+eligible = (close > close.average(60)) & (quote > 5)
+buy = (1 / (pb * quote))[eligible].is_largest(20)
 sim(buy, resample="Q")
 ```
 
@@ -881,14 +883,14 @@ from finlab import data
 from finlab.backtest import sim
 
 data.set_market('us')
-close = data.get('us_price:close')
-adj_close = data.get('us_price:adj_close')
+quote  = data.get('us_price:close')
+close  = data.get('us_price:adj_close')
 volume = data.get('us_price:volume')
 
 # 6-month momentum, top-100 dollar-volume universe, weekly rebalance
-dollar_vol = (close * volume).rolling(60, min_periods=20).mean()
+dollar_vol = (quote * volume).rolling(60, min_periods=20).mean()
 top_100    = dollar_vol.is_largest(100)
-momentum   = adj_close / adj_close.shift(126) - 1
+momentum   = close / close.shift(126) - 1
 
 position = momentum[top_100].is_largest(20)
 report   = sim(position, resample='W')          # USMarket fee/tax defaults apply
