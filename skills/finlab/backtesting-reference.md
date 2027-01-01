@@ -24,7 +24,7 @@ sim(
     trade_at_price: Union[str, pd.DataFrame] = 'close',
     position_limit: float = 1,
     fee_ratio: Union[float, None] = None,   # None -> market default (TW: 1.425/1000)
-    tax_ratio: Union[float, None] = None,   # None -> market default (TW: 3/1000)
+    tax_ratio: Union[float, Mapping[str, float], None] = None,   # None -> market default (TW: by security, see below)
     name: str = '未命名',
     stop_loss: Union[float, pd.DataFrame, None] = None,
     take_profit: Union[float, pd.DataFrame, None] = None,
@@ -81,9 +81,12 @@ sim(
 - **Description:** Commission fee ratio applied during trades. When not explicitly provided, `sim()` consults the target `Market` for its default instead of hardcoding TW-market values, so US/CB backtests use the correct fee schedule automatically.
 
 #### tax_ratio
-- **Type:** `Union[float, None]`
-- **Default:** `None` → market-specific *(v1.5.9)* — TW: `3/1000`, US: `0`
-- **Description:** Transaction tax ratio applied when selling stocks. Resolved from the active `Market` when omitted.
+- **Type:** `Union[float, Mapping[str, float], None]`
+- **Default:** `None` → market-specific *(v1.5.9)* — US: `0`; TW: by the security sold and the sale date, so stocks and ETFs can share one portfolio:
+  - Stocks 0.3%; ETFs (leveraged and inverse included), ETNs and depositary receipts 0.1%; REITs 0
+  - Bond ETFs 0 from 2017, actively managed bond ETFs 0 from 2027; 0.1% before
+- **Description:** Transaction tax ratio applied to sales. Leave it out for Taiwan ETFs: `tax_ratio=3/1000` overcharges them. A number applies to every security. A dict such as `{'0050': 0.001}` sets only the symbols it names. `report.tax_ratio` is one number, the average by traded value when ratios differ.
+- **finlab 2.3.32 and earlier:** TW charges 0.3% on everything and only a number is accepted; pass the ETF ratio above as one number, e.g. `tax_ratio=0.001`. Pass `tax_ratio=0.003` on later versions to reproduce those results.
 
 #### name
 - **Type:** `str`
@@ -372,7 +375,7 @@ report.to_html("report.html")
 ```python
 from finlab import data, backtest
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 pb = data.get('price_earning_ratio:股價淨值比')
 
 # Define entry and exit conditions
@@ -412,7 +415,7 @@ Gather the necessary data using `data.get()`, including historical prices, volum
 ```python
 from finlab import data
 
-close = data.get('price:收盤價')
+close = data.get('etl:adj_close')
 volume = data.get('price:成交股數')
 revenue = data.get('monthly_revenue:當月營收')
 ```
@@ -435,7 +438,7 @@ Create factors or indicators that will be used in your strategy.
 **Important Notes:**
 - Do not use `==` for floating point comparisons; compare within a tolerance band ([example](best-practices.md#-dont-use--for-float-comparisons))
 - Be cautious with `&` and `|` operators; ensure proper parentheses to avoid precedence issues
-- Never use `reindex()` or `reindex_like()`, including on final positions; use `sim(position, resample=...)` for schedules. FinlabDataFrame arithmetic, comparisons and boolean indexing automatically align dates and stock columns, including quarterly financial statements versus daily prices. For example, use `sales_to_price = eps_sales / close` directly.
+- Never use `reindex()` or `reindex_like()`, including on final positions; use `sim(position, resample=...)` for schedules. FinlabDataFrame arithmetic, comparisons and boolean indexing automatically align dates and stock columns, including quarterly financial statements versus daily prices. For example, use `sales_to_price = eps_sales / data.get("price:收盤價")` directly.
 - Do not use for loops to iterate over rows or columns. Use vectorized operations instead
 
 **Example:**
