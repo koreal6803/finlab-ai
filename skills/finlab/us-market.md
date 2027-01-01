@@ -81,7 +81,7 @@ quote = data.get('us_price:close')
 current = data.get('etl:us_common_stock_filter')
 historical = data.get('etl:us_historical_common_stock_filter')
 current, historical = current.align(historical, join='outer', fill_value=False)
-eligible = (current | historical) & quote.notna() & (quote > 0)
+eligible = (current | historical) & (quote > 0)
 market_value = data.get('etl:us_market_value')
 market_cap = market_value[eligible]
 ```
@@ -112,7 +112,7 @@ Do not build it from `us_price:close` and quarterly shares or EPS: both are rest
 
 ### 1.3 Quarterly index-format convention
 
-Quarterly tables use a string index of the form `"<YYYY>-US-Q<N>"`, e.g. `"2024-US-Q3"`. Compute quarterly ratios before mixing them with daily data. For ROE use only positive equity (see [best-practices.md](best-practices.md)) so a loss over negative equity cannot look profitable. When frequencies mix, FinLab aligns by filing date (`key_date`) and forward-fills automatically. Don't manually shift, reindex or overwrite the index. Use `.index_str_to_date()` only to extract disclosure-date rows or for pandas-native operations outside FinlabDataFrame alignment.
+Quarterly tables use a string index of the form `"<YYYY>-US-Q<N>"`, e.g. `"2024-US-Q3"`. Compute quarterly ratios before mixing them with daily data. For ROE use only positive equity (`net_income / equity[equity > 0]`) so a loss over negative equity cannot look profitable. When frequencies mix, FinLab aligns by filing date (`key_date`) and forward-fills automatically. Don't manually shift, reindex or overwrite the index. Use `.index_str_to_date()` only to extract disclosure-date rows or for pandas-native operations outside FinlabDataFrame alignment.
 
 Estimated filing-deadline rows can extend this combined index beyond the latest price date, so use `close.index[-1]` for the latest trading day (e.g. `score.loc[close.index[-1]]`), or trim first with `score = score.loc[:close.index[-1]]` before taking the last row; do not use `score.index[-1]` to look up prices.
 
