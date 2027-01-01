@@ -117,7 +117,7 @@ from finlab import data
 from finlab.backtest import sim
 
 # 1. Fetch data
-close = data.get("price:收盤價")
+close = data.get("etl:adj_close")
 vol = data.get("price:成交股數")
 pb = data.get("price_earning_ratio:股價淨值比")
 
@@ -163,7 +163,8 @@ Use `data.get("<TABLE>:<COLUMN>")` to retrieve data:
 from finlab import data
 
 # Price data
-close = data.get("price:收盤價")  # TWD
+quote = data.get("price:收盤價")  # Closing quote in TWD
+close = data.get("etl:adj_close")  # Adjusted for splits and dividends. Use for trends and moving averages.
 volume = data.get("price:成交股數")  # shares
 
 # Financial statements
@@ -182,8 +183,8 @@ foreign_buy = data.get("institutional_investors_trading_summary:外陸資買賣�
 taiex = data.get("taiex_total_index:收盤指數")  # TAIEX close
 
 # Technical indicators
-rsi = data.indicator("RSI", timeperiod=14)
-macd, macd_signal, macd_hist = data.indicator("MACD", fastperiod=12, slowperiod=26, signalperiod=9)
+rsi = data.indicator("RSI", timeperiod=14, adjust_price=True)
+macd, macd_signal, macd_hist = data.indicator("MACD", fastperiod=12, slowperiod=26, signalperiod=9, adjust_price=True)
 ```
 
 Before using a field, check its catalog guidance for units, reporting dates and symbol format. In Studio read the search tool's matched field notes. In Python inspect the search result directly, before slicing or converting it.
@@ -388,7 +389,7 @@ Short version pointers for features added in recent releases. Each reference fil
 
 ## Financial Data Alignment
 
-Never use `reindex()` or `reindex_like()`, including on final positions. FinLabDataFrame automatically reshapes dates and stock columns during arithmetic, comparisons and boolean operations: `sales_to_price = eps_sales / close`. Do not manually align or bypass this behavior with pandas/NumPy. Calculate quarterly shifts and rolling windows before combining with daily data; set rebalance schedules with `sim(position, resample=...)`. Use `index_str_to_date()` only to inspect dates. On errors, inspect types and consult [dataframe-reference.md](dataframe-reference.md).
+Never use `reindex()` or `reindex_like()`, including on final positions. FinLabDataFrame automatically reshapes dates and stock columns during arithmetic, comparisons and boolean operations: `sales_to_price = eps_sales / quote`. Do not manually align or bypass this behavior with pandas/NumPy. Calculate quarterly shifts and rolling windows before combining with daily data; set rebalance schedules with `sim(position, resample=...)`. Use `index_str_to_date()` only to inspect dates. On errors, inspect types and consult [dataframe-reference.md](dataframe-reference.md).
 
 ## Prevent Lookahead Bias
 
