@@ -31,3 +31,7 @@ A documentation change is complete when:
 4. Any tracked documentation task the change closes is updated.
 
 Make changes that solve a real reader problem and follow the patterns of the other files. Commit one logical change at a time with the message `<file>: <what changed>`, for example `backtesting-reference.md: Add trail_stop parameter docs`.
+
+## US factor examples
+
+Edit the one-line assignments in `examples/us_factors.py`. In a skill, put `<!-- us: close momentum -->` immediately above a Python fence to generate the named assignments already in that block. Run `node examples/render.mjs --write` and commit the complete Markdown. Check with `node examples/render.mjs` and `python tests/test_us_factors.py` (pandas). The website uses the same expressions via `{{us.momentum}}` in Markdown.

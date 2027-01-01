@@ -72,31 +72,36 @@ For historical market cap, use `etl:us_market_value` (estimates for ADRs and mul
 
 For NYSE/Nasdaq common-stock backtests, combine daily membership **before** ranking. The current filter alone loses delisted stocks. FinlabDataFrame operations intersect columns, so align both masks first or the delisted symbols disappear.
 
+<!-- us: quote market_value -->
 ```python
 from finlab import data
 
 data.set_market('us')
-close = data.get('us_price:close')
+quote = data.get('us_price:close')
 current = data.get('etl:us_common_stock_filter')
 historical = data.get('etl:us_historical_common_stock_filter')
 current, historical = current.align(historical, join='outer', fill_value=False)
-eligible = (current | historical) & close.notna() & (close > 0)
-market_cap = data.get('etl:us_market_value')[eligible]
+eligible = (current | historical) & (quote > 0)
+market_value = data.get('etl:us_market_value')
+market_cap = market_value[eligible]
 ```
 
 Disclose residual survivorship bias. The supplement covers selected verified cases and SEC Form 25 delistings. Most pre-2021 delistings lack quotes, and payouts on delisting are excluded. Never fill gaps from today's profile.
 
-If you need a ratio (P/E, P/B, ROE, debt ratios), **compute it from the raw quarterly statements**. Example:
+For historical P/E, use market cap and four complete USD quarters. Mask missing earnings through filing-date alignment.
+<!-- us: market_value net_income currency earnings usd_ttm valid pe earnings_yield -->
 ```python
 from finlab import data
 
 data.set_market('us')
-market_cap = data.get('etl:us_market_value')
-usd = data.get('us_income_statement:reported_currency') == 'USD'
-earnings = data.get('us_income_statement:net_income')[usd].rolling(4).sum()
-valid = earnings.notna()  # Keep missing quarters false through filing-date alignment
-pe = (market_cap / earnings)[valid]
-# Earnings yield: (earnings / market_cap)[valid]
+market_value = data.get('etl:us_market_value')
+net_income = data.get('us_income_statement:net_income')
+currency = data.get('us_income_statement:reported_currency')
+earnings = net_income.rolling(4).sum()
+usd_ttm = (currency == 'USD').rolling(4).sum() == 4
+valid = usd_ttm & earnings.notna()
+pe = (market_value / earnings)[valid & (earnings != 0)]
+earnings_yield = (earnings / market_value)[valid]
 ```
 
 Do not build it from `us_price:close` and quarterly shares or EPS: both are restated for later splits, so the ratio is off by the split factor.
@@ -107,7 +112,7 @@ Do not build it from `us_price:close` and quarterly shares or EPS: both are rest
 
 ### 1.3 Quarterly index-format convention
 
-Quarterly tables use a string index of the form `"<YYYY>-US-Q<N>"`, e.g. `"2024-US-Q3"`. Keep pure quarterly calculations on that string index; for example, `roe = net_income / equity[equity > 0]` is correct and should not be manually converted first. Keep the `equity > 0` filter: a net loss divided by negative equity would otherwise show up as a positive ROE. When that quarterly result is later combined with daily data through FinlabDataFrame operators or boolean indexing, FinLab's internal `reshape()` calls `index_str_to_date()` automatically, converts rows by `key_date` / filing date, and forward-fills onto the combined daily grid. Normal factor construction needs no `.index_str_to_date()`, `.reindex()`, `.shift()` or reassigned `.index`. Use `.index_str_to_date()` only to extract disclosure-date rows or for pandas-native operations outside FinlabDataFrame alignment.
+Quarterly tables use a string index of the form `"<YYYY>-US-Q<N>"`, e.g. `"2024-US-Q3"`. Compute quarterly ratios before mixing them with daily data. For ROE use only positive equity so a loss over negative equity cannot look profitable. When frequencies mix, FinLab aligns by filing date (`key_date`) and forward-fills automatically. Don't manually shift, reindex or overwrite the index. Use `.index_str_to_date()` only to extract disclosure-date rows or for pandas-native operations outside FinlabDataFrame alignment.
 
 Estimated filing-deadline rows can extend this combined index beyond the latest price date, so use `close.index[-1]` for the latest trading day (e.g. `score.loc[close.index[-1]]`), or trim first with `score = score.loc[:close.index[-1]]` before taking the last row; do not use `score.index[-1]` to look up prices.
 
@@ -180,15 +185,15 @@ Defaults (activated by `data.set_market('us')`):
 Override `fee_ratio` only when modelling a broker that charges per-share fees (IBKR Pro, legacy brokers). Leave `tax_ratio` at 0; short-term-vs-long-term capital-gains tax is a portfolio-accounting concern, not a per-trade simulation parameter.
 
 For ranking-based strategies, pair `sim()` with `resample='W'` (or `'M'`) to avoid churn from day-to-day rank fluctuation:
+<!-- us: close momentum -->
 ```python
 from finlab import data
 from finlab.backtest import sim
 
 data.set_market('us')                           # US single-stock market
 close = data.get('us_price:adj_close')
-vol   = data.get('us_price:volume')
 
-momentum = close / close.shift(126) - 1         # ~6-month momentum
+momentum = close / close.shift(126) - 1
 position = momentum.is_largest(20)              # hold top-20
 report   = sim(position, resample='W')          # fee/tax/trade_at_price come from USMarket
 ```
@@ -228,20 +233,19 @@ A defensible US universe isolates stocks that are (a) tradeable at meaningful si
 
 The most portable pattern. Rank stocks by rolling average dollar volume and keep the top-N. Works back to 2016 without needing index-membership history.
 
+<!-- us: quote volume dollar_vol -->
 ```python
 from finlab import data
 
 data.set_market('us')
-quote  = data.get('us_price:close')
+quote = data.get('us_price:close')
 volume = data.get('us_price:volume')
 
 dollar_vol = (quote * volume).rolling(60, min_periods=20).mean()
 top_100    = dollar_vol.is_largest(100)     # top-100 per day
 ```
 
-Why 60-day rolling: absorbs earnings-day volume spikes; a 20-day window lets a single earnings date dominate; a 250-day window is too slow to capture rotation into a newly-liquid stock.
-
-Why `min_periods=20`: allows freshly-listed stocks to enter the universe after ~1 month of trading instead of waiting a full 60 days.
+A 60-day window smooths earnings spikes but adapts faster than a year. `min_periods=20` lets new listings qualify after about a month.
 
 Why top-100 rather than top-500: concentrates the strategy on names where (i) adjusted price series are clean, (ii) execution slippage is minimal, and (iii) idiosyncratic events are less likely to dominate returns. Widen if your factor explicitly targets small/mid caps.
 
@@ -249,12 +253,13 @@ Why top-100 rather than top-500: concentrates the strategy on names where (i) ad
 
 When point-in-time membership matters (e.g., "S&P 500 only" mandate), mask the factor with the daily `us_index_constituents:*` table so each date ranks only that day's members:
 
+<!-- us: close momentum -->
 ```python
 from finlab import data
 from finlab.backtest import sim
 
 data.set_market('us')
-close    = data.get('us_price:adj_close')
+close = data.get('us_price:adj_close')
 in_sp500 = data.get('us_index_constituents:sp500')   # daily bool: True = member that day
 
 momentum = close / close.shift(126) - 1
@@ -294,8 +299,12 @@ Use sector rules only with classifications known on each date. Reserve `us_compa
 
 Reverse-split artefacts, ticker reuse, and data-feed errors produce stocks with implausible daily returns (hundreds of tickers have more than five days of ±50% moves; the largest single-day return exceeds 10^9 %). Filter them out with a **rolling** rather than full-history check to avoid lookahead:
 
+<!-- us: close -->
 ```python
-rets          = data.get('us_price:adj_close').pct_change()
+from finlab import data
+
+close = data.get('us_price:adj_close')
+rets = close.pct_change()
 extreme_today = rets.abs() >= 0.5
 # exclude a stock from day T+1 onward once it has shown an extreme move,
 # but leave it eligible on all prior days

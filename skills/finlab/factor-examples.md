@@ -878,19 +878,20 @@ The patterns above use TW-market data paths (`price:收盤價`, etc.). On US mar
 
 ### Dollar-volume top-N momentum (single-name equities)
 
+<!-- us: quote close volume dollar_vol momentum -->
 ```python
 from finlab import data
 from finlab.backtest import sim
 
 data.set_market('us')
-quote  = data.get('us_price:close')
-close  = data.get('us_price:adj_close')
+quote = data.get('us_price:close')
+close = data.get('us_price:adj_close')
 volume = data.get('us_price:volume')
 
 # 6-month momentum, top-100 dollar-volume universe, weekly rebalance
 dollar_vol = (quote * volume).rolling(60, min_periods=20).mean()
 top_100    = dollar_vol.is_largest(100)
-momentum   = close / close.shift(126) - 1
+momentum = close / close.shift(126) - 1
 
 position = momentum[top_100].is_largest(20)
 report   = sim(position, resample='W')          # USMarket fee/tax defaults apply
@@ -899,12 +900,13 @@ print(f"CAGR: {report.get_stats()['cagr']:.2%}")
 
 ### S&P 500 quality screen
 
+<!-- us: close -->
 ```python
 from finlab import data
 from finlab.backtest import sim
 
 data.set_market('us')
-close    = data.get('us_price:adj_close')
+close = data.get('us_price:adj_close')
 ocf      = data.get('us_cash_flow:operating_cash_flow')   # quarterly, filing-date aligned
 eps      = data.get('us_income_statement:eps_diluted')
 in_sp500 = data.get('us_index_constituents:sp500')        # daily bool: True = member that day
@@ -933,17 +935,20 @@ report   = sim(position, resample='M')
 
 ### Computing a ratio from raw statements (avoids current-snapshot tables)
 
+<!-- us: market_value net_income currency earnings usd_ttm valid pe -->
 ```python
 from finlab import data
 
 # Do NOT use us_ratios:* — it is a short-history 2026-only snapshot table.
 # Compute trailing-twelve-months P/E from raw fundamentals instead.
 data.set_market('us')
-market_cap = data.get('etl:us_market_value')
-usd = data.get('us_income_statement:reported_currency') == 'USD'
-earnings = data.get('us_income_statement:net_income')[usd].rolling(4).sum()
-valid = earnings.notna()  # Keep missing quarters false through filing-date alignment
-pe = (market_cap / earnings)[valid]
+market_value = data.get('etl:us_market_value')
+net_income = data.get('us_income_statement:net_income')
+currency = data.get('us_income_statement:reported_currency')
+earnings = net_income.rolling(4).sum()
+usd_ttm = (currency == 'USD').rolling(4).sum() == 4
+valid = usd_ttm & earnings.notna()
+pe = (market_value / earnings)[valid & (earnings != 0)]
 cheap = pe[pe > 0].rank(axis=1, pct=True) < 0.3
 ```
 
