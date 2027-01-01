@@ -34,7 +34,8 @@ class USFactors(unittest.TestCase):
         for key, value in [('roa', .2), ('roe', .4), ('pb', 10)]:
             self.assertEqual(result[key].A[3], value)
             self.assertTrue(result[key].A.loc[[0, 4]].isna().all())
-        self.assertEqual(result['ttm_roe'].dropna().A.to_dict(), {3: 1, 5: .6, 10: 0})
+        # Reject a currency switch even if the last quarter matches the balance sheet.
+        self.assertEqual(result['ttm_roe'].dropna().A.to_dict(), {3: 1, 10: 0})
         self.assertTrue(pd.isna(result['pb'].A[5]))
         self.assertEqual(result['earnings'].dropna().A.tolist(), [10, 7, 6, 0])
         self.assertEqual(result['pe'].A.dropna().to_dict(), {3: 10, 4: 100 / 7})

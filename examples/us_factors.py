@@ -21,7 +21,8 @@ pb = (market_value / equity)[(equity > 0) & (balance_currency == 'USD')]
 
 currency = data.get('us_income_statement:reported_currency')
 earnings = net_income.rolling(4).sum()
-ttm_roe = earnings / positive_equity
+same_currency = (currency == currency.shift(1)).rolling(3).sum() == 3
+ttm_roe = (earnings / positive_equity)[same_currency & (currency == balance_currency)]
 usd_ttm = (currency == 'USD').rolling(4).sum() == 4
 valid = usd_ttm & earnings.notna()
 pe = (market_value / earnings)[valid & (earnings != 0)]
