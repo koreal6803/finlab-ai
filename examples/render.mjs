@@ -16,14 +16,18 @@ export function formulas(python) {
  /** @param {string} markdown */
  return function render(markdown) {
   // Website templates select individual expressions. Installed skills keep complete Python.
-  return markdown.replace(/\{\{us\.(\w+)\}\}/g, (_, name) => expression(name))
-   .replace(/<!-- us: (.*?) -->\r?\n```python\r?\n[\s\S]*?\r?\n```/g, (block, names) => {
+  let count = 0;
+  const rendered = markdown.replace(/\{\{us\.(\w+)\}\}/g, (_, name) => expression(name))
+   .replace(/<!-- us: (.*?) -->\s*```python\r?\n[\s\S]*?\r?\n```/g, (block, names) => {
+    count++;
     const pending = new Set(names.split(' '));
-    const output = block.replace(/^(\w+) = .+$/gm, (line, variable) =>
+    const output = String(block).replace(/^(\w+) = .+$/gm, (line, variable) =>
      pending.delete(variable) ? `${variable} = ${expression(variable)}` : line);
     if (pending.size) throw new Error(`Missing assignments: ${[...pending].join(', ')}`);
     return output;
    });
+  if (count !== (markdown.match(/<!--\s*us:/g) ?? []).length) throw new Error('Expected a Python fence after us:');
+  return rendered;
  };
 }
 
