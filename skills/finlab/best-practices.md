@@ -201,7 +201,7 @@ net_income = data.get("us_income_statement:net_income")
 equity = data.get("us_balance_sheet:total_stockholders_equity")
 quote = data.get("us_price:close")
 
-roe = net_income / equity
+roe = net_income / equity[equity > 0]  # only companies with positive equity
 position = (roe > 0.15) & (quote > 5)  # reshape() handles filing-date alignment
 ```
 
