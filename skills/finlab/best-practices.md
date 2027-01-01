@@ -196,12 +196,18 @@ position = (close > close.average(60)) & (roe > 0)
 
 The same pattern applies to pure quarterly factors: calculate them on the original string index first, then combine with daily conditions directly.
 
+<!-- us: net_income equity total_assets quote positive_equity roe roa -->
 ```python
-net_income = data.get("us_income_statement:net_income")
-equity = data.get("us_balance_sheet:total_stockholders_equity")
-quote = data.get("us_price:close")
+from finlab import data
 
-roe = net_income / equity[equity > 0]  # only companies with positive equity
+net_income = data.get('us_income_statement:net_income')
+equity = data.get('us_balance_sheet:total_stockholders_equity')
+quote = data.get('us_price:close')
+
+total_assets = data.get('us_balance_sheet:total_assets')
+roa = net_income / total_assets[total_assets > 0]
+positive_equity = equity[equity > 0]
+roe = net_income / positive_equity
 position = (roe > 0.15) & (quote > 5)  # reshape() handles filing-date alignment
 ```
 
