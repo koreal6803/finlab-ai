@@ -26,6 +26,10 @@ class USFactors(unittest.TestCase):
             'us_balance_sheet:total_assets': frame([0, 20, 20, 20, -5, 20, 20, 20, 20, 20, 20]),
             'us_balance_sheet:reported_currency': frame(['USD'] * 5 + ['EUR'] + ['USD'] * 5),
         }
+        for key in ('us_income_statement:net_income', 'us_balance_sheet:total_stockholders_equity'):
+            tables[key]['B'] = tables[key]['A']
+        tables['us_income_statement:reported_currency']['B'] = 'EUR'
+        tables['us_balance_sheet:reported_currency']['B'] = ['EUR'] * 5 + ['USD'] * 6
         data = SimpleNamespace(get=tables.__getitem__, set_market=lambda market: self.assertEqual(market, 'us'))
         with patch.dict(sys.modules, finlab=SimpleNamespace(data=data)):
             result = runpy.run_path(str(ROOT / 'examples/us_factors.py'))
@@ -34,9 +38,11 @@ class USFactors(unittest.TestCase):
         for key, value in [('roa', .2), ('roe', .4), ('pb', 10)]:
             self.assertEqual(result[key].A[3], value)
             self.assertTrue(result[key].A.loc[[0, 4]].isna().all())
-        self.assertEqual(result['ttm_roe'].dropna().A.to_dict(), {3: 1, 5: .6, 10: 0})
+        # Reject a currency switch even if the last quarter matches the balance sheet.
+        self.assertEqual(result['ttm_roe'].A.dropna().to_dict(), {3: 1, 10: 0})
+        self.assertEqual(result['ttm_roe'].B.dropna().to_dict(), {3: 1})
         self.assertTrue(pd.isna(result['pb'].A[5]))
-        self.assertEqual(result['earnings'].dropna().A.tolist(), [10, 7, 6, 0])
+        self.assertEqual(result['earnings'].A.dropna().tolist(), [10, 7, 6, 0])
         self.assertEqual(result['pe'].A.dropna().to_dict(), {3: 10, 4: 100 / 7})
         self.assertEqual(result['earnings_yield'].A.dropna().to_dict(), {3: .1, 4: .07, 10: 0})
 
